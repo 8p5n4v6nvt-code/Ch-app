@@ -1,11 +1,16 @@
-const CACHE = 'ch-2-0-v6';
+const CACHE = 'ch-2-0-v7';
 const FILES = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './anglais.txt', './savoir.txt'];
-// installe même si un fichier manque
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(new Request(f, {cache: 'reload'})).catch(() => {}))))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
-// toujours la version en ligne d'abord (sans cache du navigateur), sinon la copie hors ligne
+// Ouverture instantanée : on sert la copie du téléphone tout de suite, et on la met à jour en arrière-plan.
+// Si rien n'est encore en copie, on va sur Internet (avec une limite de 4 s).
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request, { cache: 'no-store' }).then(r => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return r; })
-    .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('./index.html'))));
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(caches.open(CACHE).then(async c => {
+    const hit = await c.match(e.request, { ignoreSearch: true });
+    const net = fetch(e.request, { cache: 'no-store' }).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; });
+    if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+    const timeout = new Promise((_, rej) => setTimeout(() => rej(), 4000));
+    return Promise.race([net, timeout]).catch(() => c.match('./index.html'));
+  }));
 });
