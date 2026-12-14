@@ -1,0 +1,150 @@
+CARTE | shift | poste, période de travail | I'm on the night shift this week.
+CARTE | rotating shifts | travail en 3x8, horaires tournants | I work rotating shifts, so my sleep is a bit messy.
+CARTE | handover | relève, passation de service | The handover with my colleague takes about fifteen minutes.
+CARTE | signaller | agent de circulation, aiguilleur (anglais britannique) | As a signaller, I make sure trains run safely.
+CARTE | dispatcher | régulateur, agent de circulation (anglais américain) | The dispatcher told the driver to wait at the signal.
+CARTE | track | voie | Nobody is allowed on the track without permission.
+CARTE | platform | quai | The train to Paris leaves from platform 3.
+CARTE | switch | aiguillage (US), points en anglais britannique | The switch was blocked by ice this morning.
+CARTE | level crossing | passage à niveau (UK), railroad crossing en US | A car got stuck at the level crossing.
+CARTE | delay | retard | We had a twenty-minute delay because of a broken-down train.
+CARTE | on time | à l'heure | Most trains were on time today.
+CARTE | timetable | horaires, grille horaire (UK), schedule en US | The new timetable starts in December.
+CARTE | speed restriction | limitation de vitesse temporaire | There is a speed restriction because of track work.
+CARTE | track work | travaux sur les voies | Track work is usually done at night.
+CARTE | safety rules | règles de sécurité | Safety rules always come first in my job.
+CARTE | to cancel | supprimer, annuler | Two trains were cancelled because of the strike.
+CARTE | disruption | perturbation | There is major disruption on the line this morning.
+CARTE | train driver | conducteur de train | I called the train driver to give him new instructions.
+CARTE | control center | poste de commande, centre de régulation | I work in a control center near Paris.
+CARTE | to run late | être en retard (pour un train) | The 8:15 train is running fifteen minutes late.
+QUIZ | I have been working here ___ two years. | for | since | during | from | For + une durée (two years). Since + un point de départ (since 2024).
+QUIZ | I have been working here ___ June. | since | for | from | during | Since + un point de départ (un mois, une date). For + une durée.
+QUIZ | How long have you ___ a signaller? | been | be | being | was | Have + participe passé : been. Être est un verbe d'état, donc pas de -ing.
+QUIZ | The train is ___ late again. | running | run | runs | ran | Be + -ing pour une action en cours : is running.
+QUIZ | ___ you working nights this week? | Are | Do | Have | Does | Working en -ing appelle be : Are you working. Do appelle le verbe de base.
+QUIZ | What time ___ your shift start? | does | do | is | are | Your shift = il, donc does. Le verbe start reste à la base, sans s.
+QUIZ | Who are you waiting ___? | for | to | at | of | Wait for = attendre. La préposition reste à la fin de la question.
+QUIZ | Two trains ___ cancelled yesterday. | were | have been | are | was | Yesterday = moment passé précis, donc prétérit. Trains au pluriel : were.
+QUIZ | I ___ the driver ten minutes ago. | called | have called | call | was call | Ago = moment passé précis, donc prétérit. Le present perfect ne va jamais avec ago.
+QUIZ | I thought the line ___ closed. | was | is | be | has | Après I thought, le verbe recule au passé : was. Comme en français : je pensais que c'était.
+QUIZ | Nobody is allowed ___ the track. | on | in | at | to | On the track = sur la voie, comme on the platform.
+QUIZ | ___ the 8:15 train been cancelled? | Has | Have | Is | Did | The train = il, donc has. Dans une question, l'auxiliaire passe devant le sujet.
+QUIZ | What did the driver ___ about? | talk | talked | talking | talks | Après did, le verbe revient à la base. C'est did qui porte le passé.
+ECOUTE | The train to Versailles is running ten minutes late.
+ECOUTE | I've been working rotating shifts for over a year.
+ECOUTE | Please stand behind the yellow line.
+ECOUTE | All trains are cancelled because of the strike.
+ECOUTE | The handover usually takes about fifteen minutes.
+ECOUTE | There is a speed restriction because of track work.
+ECOUTE | I'm on the night shift this week, so I sleep during the day.
+ECOUTE | Safety always comes first in my job.
+PARLER | Je travaille à la SNCF depuis plus d'un an. | I've been working for SNCF for over a year.
+PARLER | Je suis agent de circulation, je gère la circulation des trains. | I'm a signaller, I manage train traffic.
+PARLER | Je travaille en 3x8, donc mes horaires changent chaque semaine. | I work rotating shifts, so my hours change every week.
+PARLER | Cette semaine, je suis de nuit. | I'm on the night shift this week.
+PARLER | Le train a vingt minutes de retard à cause d'un problème technique. | The train is twenty minutes late because of a technical problem.
+PARLER | Depuis combien de temps tu travailles ici ? | How long have you been working here?
+PARLER | À quelle heure commence ton service ? | What time does your shift start?
+PARLER | Je pensais que la ligne était fermée. | I thought the line was closed.
+PARLER | Qui est-ce que tu attends ? | Who are you waiting for?
+PARLER | La sécurité passe avant tout dans mon métier. | Safety comes first in my job.
+CARTE | to go | à emporter | Can I get it to go?
+CARTE | for here | sur place | For here or to go?
+CARTE | round trip | aller-retour | It's a same-day round trip.
+CARTE | check-in | enregistrement | I did my online check-in yesterday.
+CARTE | layover | escale | I have a two-hour layover in New York.
+CARTE | What would you recommend? | Qu'est-ce que vous me conseillez ? | It's my first time here, what would you recommend?
+CARTE | you guys | vous (pluriel, familier) | Do you guys sell pancake mix?
+CARTE | aisle | rayon, allée (dans un magasin) | The pancake mix is in the baking aisle.
+CARTE | ma'am | madame (politesse) | Thank you, ma'am!
+CARTE | Have a good one | bonne journée, bonne soirée | Thanks, have a good one!
+CARTE | Stay safe | fais attention à toi | Stay safe out there!
+CARTE | That makes sense | ça se comprend, c'est logique | Oh, that makes sense!
+CARTE | in person | en vrai, en personne | I'd love to see it in person.
+CARTE | for real | pour de vrai, sérieux ? | For real? That's crazy.
+CARTE | kinda | un peu, plutôt (kind of) | I'm kinda tired today.
+CARTE | to text | envoyer un message | I'll text you when I land.
+CARTE | to land | atterrir | As soon as I land, I'll call you.
+CARTE | expensive | cher | Ubers are really expensive here.
+CARTE | I want to say | je crois bien que | I want to say it's based on a book.
+CARTE | the next town over | la ville d'à côté | A tornado was spotted in the next town over.
+CARTE | cozy | cosy, douillet | Your porch looks really cozy.
+CARTE | Hang in there | tiens bon, bon courage | Hang in there, the week is almost over!
+QUIZ | How long are you here ___? | for | since | during | to | Here for = pour combien de temps au total. La question porte sur l'avenir.
+QUIZ | I've been here ___ a week. | for | since | during | ago | Une durée (a week), donc for.
+QUIZ | I'm leaving Atlanta ___ the 8th. | on | in | at | to | On + une date ou un jour précis : on the 8th, on Monday.
+QUIZ | Where are you ___? | from | of | to | at | Be from = venir de. La préposition reste à la fin de la question.
+QUIZ | Who are you going ___? | with | to | for | of | Go with = aller avec. Seul who part au début, with reste à la fin.
+QUIZ | What are you talking ___? | about | of | to | on | Talk about = parler de quelque chose. Talk to = parler à quelqu'un.
+QUIZ | What are you looking ___? | for | after | at | to | Look for = chercher. Look at = regarder.
+QUIZ | ___ you sell pancake mix? | Do | Are | Is | Have | Question avec un verbe ordinaire : Do + sujet + verbe de base.
+QUIZ | ___ she like the movie yesterday? | Did | Does | Was | Has | Yesterday = passé, donc did. Le verbe like reste à la base.
+QUIZ | What did you ___ for dinner? | have | had | having | has | Après did, verbe de base : did you have.
+QUIZ | I thought you ___ a good team. | had | have | has | having | Après I thought, on recule au passé. Retiens : avais = had.
+QUIZ | That ___ like a lot of fun! | sounds | sound | sounding | is sound | That = il, donc sounds avec un s. Sound like = avoir l'air.
+QUIZ | Have you ever ___ a gun? | shot | shoot | shooting | shooted | Have + participe passé. Shoot est irrégulier : shoot, shot, shot.
+QUIZ | I'll text you as soon as I ___. | land | will land | landed | landing | Après as soon as ou when, présent même pour le futur. Pas de will, contrairement au français (j'atterrirai).
+QUIZ | It depends ___ the game. | on | of | from | to | Depend on = dépendre de. Piège : de en français, on en anglais.
+QUIZ | A tornado ___ spotted near her town. | was | has | is | did | Passif au passé : was + participe passé (spotted).
+QUIZ | I've been ___ in Atlanta for a week. | staying | stay | stayed | stays | Have been + -ing : une action qui dure jusqu'à maintenant.
+ECOUTE | How long have you been here?
+ECOUTE | How long are you staying?
+ECOUTE | For here or to go?
+ECOUTE | Do you guys have any recommendations?
+ECOUTE | I'm leaving on the eighth to fly back to Paris.
+ECOUTE | It all depends on what time I wake up.
+ECOUTE | Hey, how's it going?
+ECOUTE | Can I get a receipt, please?
+ECOUTE | I've only taken a few Ubers and I've already spent over a hundred dollars.
+ECOUTE | Do you have plans to visit the aquarium?
+PARLER | Depuis combien de temps tu habites à Atlanta ? | How long have you been living in Atlanta?
+PARLER | Combien de temps tu restes ? | How long are you staying?
+PARLER | À emporter, s'il vous plaît. | To go, please.
+PARLER | C'est ma première fois ici, qu'est-ce que vous me conseillez ? | It's my first time here, what would you recommend?
+PARLER | Avec qui tu vas au match ? | Who are you going to the game with?
+PARLER | Qu'est-ce que tu cherches ? | What are you looking for?
+PARLER | Quel genre de musique tu écoutes ? | What kind of music do you listen to?
+PARLER | De quoi vous avez parlé hier ? | What did you guys talk about yesterday?
+PARLER | Je pars d'Atlanta le 8 pour rentrer à Paris. | I'm leaving Atlanta on the 8th to fly back to Paris.
+PARLER | Tout dépend de l'heure à laquelle je me réveille. | It all depends on what time I wake up.
+PARLER | Je t'écris dès que j'atterris. | I'll text you as soon as I land.
+PARLER | Je pensais qu'il y aurait moins de monde. | I thought there would be fewer people.
+PARLER | Est-ce que vous vendez de la préparation pour pancakes ? | Do you sell pancake mix?
+CARTE | workout | séance de sport | I did a quick workout before my shift.
+CARTE | to work out | faire du sport, s'entraîner | I work out three times a week.
+CARTE | weight | poids | I'm trying to lose a bit of weight.
+CARTE | body fat | masse grasse | My goal is to lose body fat, not muscle.
+CARTE | to lift weights | faire de la musculation | I lift weights after work.
+CARTE | rep | répétition | Do three sets of ten reps.
+CARTE | set | série | I did four sets of push-ups.
+CARTE | to stretch | s'étirer | Don't forget to stretch after your workout.
+CARTE | sore | courbaturé | My legs are really sore today.
+CARTE | to get enough sleep | dormir suffisamment | With night shifts, it's hard to get enough sleep.
+CARTE | to stay in shape | rester en forme | Walking helps me stay in shape.
+CARTE | to train | s'entraîner (sport de combat, compétition) | I've been training in karate for a few years.
+CARTE | healthy | sain, en bonne santé | I'm trying to eat healthier.
+QUIZ | I ___ out three times a week. | work | am working | have work | works | Habitude = présent simple. Avec I, pas de s.
+QUIZ | I've been going to the gym ___ September. | since | for | from | during | Since + un point de départ (September).
+QUIZ | How often ___ you work out? | do | are | have | does | Question d'habitude : do + you + verbe de base.
+QUIZ | I ___ two kilos last month. | lost | have lost | lose | losed | Last month = moment passé précis, donc prétérit. Lose est irrégulier : lost.
+QUIZ | I ___ five kilos since September. | have lost | lost | lose | am losing | Since = jusqu'à maintenant, donc present perfect. Compare avec last month.
+QUIZ | My legs are sore ___ yesterday's workout. | from | of | since | by | Sore from = courbaturé à cause de.
+QUIZ | I'm trying ___ eat healthier. | to | for | of | at | Try to + verbe = essayer de.
+QUIZ | I've ___ karate for years. | been doing | doing | be doing | did | Have been + -ing : une activité qui dure jusqu'à maintenant.
+QUIZ | It's hard to sleep ___ the day. | during | for | while | since | During + un nom (the day). While + une phrase (while I work).
+QUIZ | ___ you go to the gym yesterday? | Did | Do | Have | Were | Yesterday = passé, donc did. Le verbe go reste à la base.
+ECOUTE | I work out three times a week.
+ECOUTE | My goal is to lose body fat.
+ECOUTE | It's hard to sleep well when you work nights.
+ECOUTE | I've been doing karate for a few years.
+ECOUTE | Don't forget to stretch after your workout.
+ECOUTE | I usually walk for about an hour after my shift.
+ECOUTE | I'm trying to eat healthier this month.
+PARLER | Je fais du sport trois fois par semaine. | I work out three times a week.
+PARLER | Je fais du karaté depuis quelques années. | I've been doing karate for a few years.
+PARLER | Mon objectif, c'est de perdre du gras. | My goal is to lose body fat.
+PARLER | Avec les 3x8, c'est difficile de bien dormir. | With rotating shifts, it's hard to sleep well.
+PARLER | J'ai perdu deux kilos le mois dernier. | I lost two kilos last month.
+PARLER | Depuis combien de temps tu vas à la salle ? | How long have you been going to the gym?
+PARLER | J'ai des courbatures aux jambes à cause de la séance d'hier. | My legs are sore from yesterday's workout.
