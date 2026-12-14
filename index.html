@@ -128,6 +128,23 @@ textarea{width:100%;min-height:88px;border-radius:12px;border:1px solid var(--li
 .rec{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:8px}
 .rec .g{margin-left:auto;font-weight:800;color:var(--ok);white-space:nowrap}
 .hist{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.tile,.big,.ghost,.pill,.chip,.opt,.set,.enrow,.minb,.rec,.say,.swap,.gear,.nav button,.tabs button,.inline button{transition:transform .12s ease,background-color .18s ease,border-color .18s ease,color .18s ease}
+.tile:active,.big:active,.ghost:active,.pill:active,.chip:active,.opt:active,.set:active,.enrow:active,.minb:active,.rec:active,.say:active,.swap:active,.gear:active,.nav button:active,.inline button:active{transform:scale(.96)}
+.tabs button:active .icon{transform:scale(.88)}.tabs .icon{transition:transform .12s ease}
+.tile .ck{transition:background-color .18s ease,border-color .18s ease,transform .25s cubic-bezier(.2,.9,.3,1.4)}
+.tile[aria-pressed=true] .ck{transform:scale(1.08)}
+.score .seg{transition:fill .25s ease}
+.fade{animation:fadeIn .16s ease both}@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.sheet.on,.timer.on{animation:fadeIn .18s ease both}
+/* sélecteur de répétitions */
+.pick{position:fixed;inset:0;z-index:25;background:rgba(20,14,8,.45);display:none;align-items:flex-end}
+.pick.on{display:flex}
+.pick .pane{width:100%;max-width:560px;margin:0 auto;background:var(--bg);border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));animation:up .2s ease both}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.pick .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.pick .nums button{height:56px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:20px;font-weight:800}
+.pick .nums button.tg{border-color:var(--acc);background:var(--on);color:var(--acc)}
+.splash.quick img{animation-duration:.4s}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -218,7 +235,7 @@ textarea{width:100%;min-height:88px;border-radius:12px;border:1px solid var(--li
   <div class="mut" id="bkAge" style="margin-top:6px"></div>
   <textarea id="restore" placeholder="Pour restaurer : colle ici une sauvegarde"></textarea>
   <button class="ghost" id="doRestore">Restaurer</button>
-  <div class="mut" style="margin-top:20px">CH 2.0 · version 7</div>
+  <div class="mut" style="margin-top:20px">CH 2.0 · version 8</div>
 </div></div>
 
 <!-- PROGRESSION D'UN EXERCICE -->
@@ -228,6 +245,14 @@ textarea{width:100%;min-height:88px;border-radius:12px;border:1px solid var(--li
   <div class="card"><svg id="exChart" viewBox="0 0 320 130" style="width:100%;height:130px"></svg></div>
   <div class="stats" id="exStats"></div>
   <div class="card"><div class="mut">Historique</div><div id="exHist" style="margin-top:6px"></div></div>
+</div></div>
+
+<!-- SÉLECTEUR DE RÉPÉTITIONS -->
+<div class="pick" id="pick"><div class="pane">
+  <div class="row"><b id="pickT" style="font-size:18px"></b><span class="sp"></span><button class="pill" id="pickX" style="margin:0">Annuler</button></div>
+  <div class="mut" id="pickS"></div>
+  <div class="nums" id="pickN"></div>
+  <button class="ghost" id="pickZero">Série pas faite</button>
 </div></div>
 
 <!-- MINUTEUR -->
@@ -329,12 +354,14 @@ let sel = logical(), view = 'today', followToday = true;
 
 // ---------- ouverture ----------
 let splashT = [], typing = null;
-function splash() {
+function splash(quick) {
   const sp = $('splash'), q = $('sq'), txt = D.phrase || DEFAULT_PHRASE;
+  sp.classList.toggle('quick', !!quick);
   splashT.forEach(clearTimeout); clearInterval(typing); splashT = [];
-  sp.classList.remove('out'); sp.hidden = false; q.textContent = '';
+  sp.classList.remove('out'); sp.hidden = false; q.textContent = quick ? txt : '';
   const img = sp.querySelector('img'); img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
   const step = Math.max(18, Math.min(55, 1500 / txt.length));
+  if (quick) { splashT.push(setTimeout(endSplash, 1100)); return; }
   splashT.push(setTimeout(() => { let n = 0; typing = setInterval(() => { n++; q.textContent = txt.slice(0, n); if (n >= txt.length) clearInterval(typing); }, step); }, 850));
   splashT.push(setTimeout(endSplash, 3000));
 }
@@ -430,8 +457,19 @@ let longT = null, longFired = false;
 $('exList').addEventListener('pointerdown', e => { const b = e.target.closest('.set'); if (!b) return; longFired = false;
   longT = setTimeout(() => { longFired = true; const k = keyOf(sel), j = +b.dataset.j, n = +b.dataset.n, sid = sessionFor(k), ex = S[sid].ex[j];
     const w = D.wo[k] && D.wo[k].s === sid ? D.wo[k] : null, cur = w && w.reps && w.reps[j] && w.reps[j][n];
-    const v = prompt(`Série ${n+1} · combien de répétitions ?`, cur != null ? cur : (targetReps(ex) || ''));
-    if (v === null) return; const num = parseInt(v, 10); toggleSet(k, j, n, isNaN(num) ? 0 : Math.max(0, Math.min(200, num))); }, 550); });
+    openPick(k, j, n, ex, cur); }, 500); });
+let pickCtx = null;
+function openPick(k, j, n, ex, cur) { const t = targetReps(ex); pickCtx = {k, j, n};
+  const list = t ? Array.from({length: 8}, (_, i) => Math.max(1, t - 5) + i) : [5, 8, 10, 12, 15, 20, 25, 30];
+  $('pickT').textContent = `Série ${n+1} · combien de répétitions ?`; $('pickS').textContent = t ? `Objectif : ${t}` : 'Choisis le nombre fait';
+  $('pickN').innerHTML = list.map(x => `<button data-r="${x}" class="${x === (cur != null ? cur : t) ? 'tg' : ''}">${x}</button>`).join('');
+  try { navigator.vibrate && navigator.vibrate(15); } catch(e) {}
+  $('pick').classList.add('on'); }
+const closePick = () => { $('pick').classList.remove('on'); pickCtx = null; };
+$('pickN').onclick = e => { const b = e.target.closest('[data-r]'); if (!b || !pickCtx) return; const c = pickCtx; closePick(); toggleSet(c.k, c.j, c.n, +b.dataset.r); };
+$('pickZero').onclick = () => { if (!pickCtx) return; const c = pickCtx; closePick(); toggleSet(c.k, c.j, c.n, 0); };
+$('pickX').onclick = closePick;
+$('pick').onclick = e => { if (e.target.id === 'pick') closePick(); };
 let pX = 0, pY = 0;
 $('exList').addEventListener('pointerdown', e => { pX = e.clientX; pY = e.clientY; }, true);
 $('exList').addEventListener('pointermove', e => { if (Math.abs(e.clientX - pX) + Math.abs(e.clientY - pY) > 12) clearTimeout(longT); });
@@ -637,7 +675,7 @@ $('enCard').addEventListener('click', e => {
 });
 
 // ---------- navigation ----------
-function show(v) { view = v; ['today','seance','en','prog'].forEach(x => $('v-'+x).hidden = x !== v);
+function show(v) { const ch = v !== view; view = v; ['today','seance','en','prog'].forEach(x => { const el = $('v-'+x); el.hidden = x !== v; if (x === v && ch) { el.classList.remove('fade'); void el.offsetWidth; el.classList.add('fade'); } });
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v)); renderAll(); window.scrollTo(0, 0); }
 function renderAll() { if (view === 'today') renderToday(); else if (view === 'seance') renderSeance(); else if (view === 'en') renderEn(); else renderProg(); }
 document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); };
@@ -647,7 +685,7 @@ $('prev').onclick = () => { sel = addD(sel, -1); followToday = false; renderToda
 $('next').onclick = () => { if (keyOf(sel) < keyOf(logical())) { sel = addD(sel, 1); followToday = keyOf(sel) === keyOf(logical()); renderToday(); } };
 // l'ouverture se rejoue chaque fois que tu reviens dans l'appli (après 20 s ailleurs)
 let hiddenAt = 0, pendingReload = false;
-const busy = () => !!ES || $('timer').classList.contains('on') || $('sheet').classList.contains('on') || $('exSheet').classList.contains('on') || document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+const busy = () => !!ES || $('pick').classList.contains('on') || $('timer').classList.contains('on') || $('sheet').classList.contains('on') || $('exSheet').classList.contains('on') || document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hiddenAt = Date.now(); return; }
   const t = logical(), away = hiddenAt ? Date.now() - hiddenAt : 0;
@@ -655,7 +693,7 @@ document.addEventListener('visibilitychange', () => {
   if (followToday) sel = t;
   renderAll();
   if (pendingReload && !busy()) { location.reload(); return; }
-  if (away > 20000 && !$('timer').classList.contains('on')) splash();
+  if (away > 20000 && !$('timer').classList.contains('on')) splash(away < 30 * 60000 || !!ES);
 });
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e) {}
 renderAll(); splash();
