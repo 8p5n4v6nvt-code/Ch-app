@@ -119,6 +119,14 @@ textarea{width:100%;min-height:88px;border-radius:12px;border:1px solid var(--li
 .sav .tag{display:inline-block;font-size:12px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:10px;padding:1px 8px;margin-left:6px}
 .sav p{margin:8px 0 0;font-size:15.5px}
 .recall{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.set{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.set.short{background:var(--acc);border-color:var(--acc);color:var(--onink)}
+.goal{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--on);border:1px solid var(--acc);font-size:14px}
+.goal b{display:block;font-size:15.5px}
+.lnk{border:0;background:none;color:var(--acc);font-weight:700;font-size:13px;padding:6px 0 0}
+.rec{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:8px}
+.rec .g{margin-left:auto;font-weight:800;color:var(--ok);white-space:nowrap}
+.hist{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -184,6 +192,7 @@ textarea{width:100%;min-height:88px;border-radius:12px;border:1px solid var(--li
     <h2>Les six dernières semaines</h2>
     <div class="wk"><span>lun</span><span>mar</span><span>mer</span><span>jeu</span><span>ven</span><span>sam</span><span>dim</span></div>
     <div class="grid" id="grid"></div>
+    <div id="recWrap" hidden><h2>Tes records</h2><div class="mut">Gain depuis ta première séance notée</div><div id="recs"></div></div>
     <h2>Poids</h2>
     <div class="card"><div class="mut">Départ 99,9 kg · objectif 95-96 kg au 26 janv.</div><b id="lastKg" style="font-size:22px"></b>
       <svg id="chart" viewBox="0 0 320 120" style="width:100%;height:120px;margin-top:8px"></svg>
@@ -206,7 +215,16 @@ textarea{width:100%;min-height:88px;border-radius:12px;border:1px solid var(--li
   <button class="big" id="cpAll">Copier une sauvegarde complète</button>
   <textarea id="restore" placeholder="Pour restaurer : colle ici une sauvegarde"></textarea>
   <button class="ghost" id="doRestore">Restaurer</button>
-  <div class="mut" style="margin-top:20px">CH 2.0 · version 4</div>
+  <div class="mut" style="margin-top:20px">CH 2.0 · version 6</div>
+</div></div>
+
+<!-- PROGRESSION D'UN EXERCICE -->
+<div class="sheet" id="exSheet"><div class="in">
+  <div class="row"><span class="sp"></span><button class="pill" id="exClose" style="margin:0">Fermer</button></div>
+  <h1 id="exT" style="font-size:24px;margin-top:8px"></h1><div class="mut">Ta progression</div>
+  <div class="card"><svg id="exChart" viewBox="0 0 320 130" style="width:100%;height:130px"></svg></div>
+  <div class="stats" id="exStats"></div>
+  <div class="card"><div class="mut">Historique</div><div id="exHist" style="margin-top:6px"></div></div>
 </div></div>
 
 <!-- MINUTEUR -->
@@ -357,7 +375,7 @@ const exName = (e, a) => a ? e[5][a-1] : e[0];
 const lastKey = (sid, j, a) => a ? `${sid}${j}:${a}` : sid + j;
 let openAlt = null;
 function renderSeance() {
-  const k = keyOf(sel), sid = sessionFor(k), s = S[sid], w = D.wo[k] && D.wo[k].s === sid ? D.wo[k] : {sets:{}, kg:{}, alt:{}};
+  const k = keyOf(sel), sid = sessionFor(k), s = S[sid], w = D.wo[k] && D.wo[k].s === sid ? D.wo[k] : {sets:{}, kg:{}, alt:{}, reps:{}};
   $('seanceDate').textContent = cap(fmt.format(sel));
   $('chips').innerHTML = 'ABCD'.split('').map(x => `<button class="chip ${x===sid?'on':''}" data-s="${x}">${esc(S[x].n)}</button>`).join('');
   $('sName').textContent = s.n;
@@ -366,10 +384,12 @@ function renderSeance() {
     const a = +(w.alt && w.alt[j]) || 0, last = D.last[lastKey(sid, j, a)] || '';
     const alts = openAlt === j ? `<div class="alts"><div class="mut">Machine prise ? Remplace par :</div>${[e[0], ...e[5]].map((n, x) => `<button data-alt="${x}" data-j="${j}" class="${x===a?'cur':''}">${x===a?'✓ ':''}${esc(n)}</button>`).join('')}</div>` : '';
     return `<div class="ex ${dn===e[1]?'done':''}"><b>${j+1}. ${esc(exName(e, a))}</b><div class="tip">${e[1]>1?e[1]+' × '+esc(e[2]):esc(e[2])} · repos ${e[3]==='0'?'—':e[3]}${e[4]?' · '+esc(e[4]):''}${a?' · remplace '+esc(e[0]):''}</div>
-      <div class="sets">${Array.from({length:e[1]}, (_, n) => `<button class="set ${st[n]?'on':''}" data-j="${j}" data-n="${n}" aria-label="Série ${n+1}">${n+1}</button>`).join('')}
+      <div class="sets">${Array.from({length:e[1]}, (_, n) => { const rp = (w.reps && w.reps[j] || [])[n], tr = targetReps(e); const short = st[n] && tr && rp != null && rp < tr;
+        return `<button class="set ${st[n] ? (short ? 'short' : 'on') : ''}" data-j="${j}" data-n="${n}" aria-label="Série ${n+1}">${st[n] && rp != null ? rp : n+1}</button>`; }).join('')}
       ${e[1]>1?`<input class="kg" data-j="${j}" inputmode="decimal" placeholder="kg" value="${esc(w.kg[j] || '')}" aria-label="Charge">`:''}
       ${e[5] && e[5].length ? `<button class="swap" data-sw="${j}">⇄ Remplacer</button>` : ''}</div>
-      ${last && e[1]>1 ? `<div class="tip">Dernière fois : ${esc(last)} kg</div>` : ''}${alts}</div>`; }).join('');
+      ${e[1]>1 ? goalHtml(exName(e, a), e, k) : ''}
+      ${e[1]>1 && (last || hist(exName(e, a)).length) ? `<div class="tip">${last ? 'Dernière fois : ' + esc(last) + ' kg · ' : ''}<button class="lnk" data-prog="${esc(exName(e, a))}">📈 Voir ma progression</button></div>` : ''}${alts}</div>`; }).join('');
   $('sProg').textContent = `${done}/${tot} séries`; $('sBar').style.width = (tot ? done/tot*100 : 0) + '%';
 }
 let pendingSwitch = 0;
@@ -380,12 +400,19 @@ $('exList').addEventListener('click', e => {
   const k = keyOf(sel);
   const sw = e.target.closest('[data-sw]'); if (sw) { const j = +sw.dataset.sw; openAlt = openAlt === j ? null : j; renderSeance(); return; }
   const al = e.target.closest('[data-alt]'); if (al) { const w = woFor(k); w.alt[al.dataset.j] = +al.dataset.alt; w.kg[al.dataset.j] = ''; openAlt = null; save(); renderSeance(); return; }
+  const pg = e.target.closest('[data-prog]'); if (pg) return openProg(pg.dataset.prog);
   const b = e.target.closest('.set'); if (!b) return;
-  const sid = sessionFor(k), w = woFor(k), j = +b.dataset.j, n = +b.dataset.n, ex = S[sid].ex[j];
-  const a = w.sets[j] || (w.sets[j] = []); a[n] = !a[n]; save();
+  if (longFired) { longFired = false; return; }
+  toggleSet(k, +b.dataset.j, +b.dataset.n); });
+function toggleSet(k, j, n, reps) {
+  const sid = sessionFor(k), w = woFor(k), ex = S[sid].ex[j]; if (!w.reps) w.reps = {};
+  const a = w.sets[j] || (w.sets[j] = []), r = w.reps[j] || (w.reps[j] = []), was = !!a[n];
+  if (reps === undefined) { a[n] = !a[n]; r[n] = a[n] ? targetReps(ex) : null; }
+  else { a[n] = reps > 0; r[n] = reps > 0 ? reps : null; }
+  save();
   const all = S[sid].ex.every((x, jj) => (w.sets[jj] || []).filter(Boolean).length === x[1]);
   if (all) { setAct('sport', true, k); renderSeance(); flash('Séance terminée. Case Sport cochée.'); return; }
-  if (a[n] && ex[3] !== '0') {
+  if (a[n] && !was && ex[3] !== '0') {
     const alt = +w.alt[j] || 0, kg = w.kg[j] ? ` · ${w.kg[j]} kg` : '';
     let nx;
     const left = a.slice(0, ex[1]).filter(Boolean).length;
@@ -393,7 +420,53 @@ $('exList').addEventListener('click', e => {
     else { const ne = S[sid].ex[j+1]; nx = ne ? `Exercice suivant<br><b>${esc(exName(ne, +w.alt[j+1] || 0))}</b>` : 'Dernier effort, tu y es.'; }
     startTimer(ex[3], nx);
   }
-  renderSeance(); });
+  renderSeance();
+}
+// appui long sur une série : noter le nombre de répétitions
+let longT = null, longFired = false;
+$('exList').addEventListener('pointerdown', e => { const b = e.target.closest('.set'); if (!b) return; longFired = false;
+  longT = setTimeout(() => { longFired = true; const k = keyOf(sel), j = +b.dataset.j, n = +b.dataset.n, sid = sessionFor(k), ex = S[sid].ex[j];
+    const w = D.wo[k] && D.wo[k].s === sid ? D.wo[k] : null, cur = w && w.reps && w.reps[j] && w.reps[j][n];
+    const v = prompt(`Série ${n+1} · combien de répétitions ?`, cur != null ? cur : (targetReps(ex) || ''));
+    if (v === null) return; const num = parseInt(v, 10); toggleSet(k, j, n, isNaN(num) ? 0 : Math.max(0, Math.min(200, num))); }, 550); });
+['pointerup','pointerleave','pointercancel'].forEach(t => $('exList').addEventListener(t, () => clearTimeout(longT)));
+$('exList').addEventListener('contextmenu', e => { if (e.target.closest('.set')) e.preventDefault(); });
+
+// ---------- progression ----------
+function targetReps(ex) { const m = /^(\d+)(\+\d+)?$/.exec(ex[2]); return m ? +m[1] : null; }
+const num = v => { const x = parseFloat(String(v || '').replace(',', '.')); return isNaN(x) ? null : x; };
+function hist(name) { const out = [];
+  Object.keys(D.wo).sort().forEach(d => { const w = D.wo[d]; if (!w || !S[w.s]) return;
+    S[w.s].ex.forEach((ex, j) => { const a = +(w.alt && w.alt[j]) || 0; if (exName(ex, a) !== name) return;
+      const sets = w.sets[j] || [], done = sets.filter(Boolean).length, kg = num(w.kg[j]); if (!done && kg == null) return;
+      const tr = targetReps(ex), reps = Array.from({length: ex[1]}, (_, n) => sets[n] ? ((w.reps && w.reps[j] && w.reps[j][n] != null) ? w.reps[j][n] : tr) : 0);
+      out.push({d, kg, reps, full: tr ? done === ex[1] && reps.every(r => r >= tr) : false, n: ex[1], tr}); }); });
+  return out; }
+function goalHtml(name, ex, k) { const h = hist(name).filter(x => x.d < k && x.kg != null); if (h.length < 2) return '';
+  const [p, q] = h.slice(-2); if (!(p.full && q.full && p.kg === q.kg)) return '';
+  const step = q.kg < 10 ? 1 : 2.5, g = +(q.kg + step).toFixed(1);
+  return `<div class="goal"><b>💪 Objectif du jour : ${String(g).replace('.', ',')} kg</b>Tu as fait ${ex[1]} × ${ex[2]} à ${String(q.kg).replace('.', ',')} kg deux fois de suite : monte de ${String(step).replace('.', ',')} kg.</div>`; }
+const fd = d => { const p = d.split('-'); return new Date(+p[0], p[1]-1, +p[2]).toLocaleDateString('fr-FR', {day:'numeric', month:'short'}); };
+const fk = v => String(v).replace('.', ',');
+function openProg(name) { const h = hist(name), pts = h.filter(x => x.kg != null);
+  $('exT').textContent = name;
+  if (pts.length) { const lo = Math.min(...pts.map(p => p.kg)), hi = Math.max(...pts.map(p => p.kg)), pad = Math.max(1, (hi - lo) * .15);
+    const X = i => 26 + i * (280 / Math.max(1, pts.length - 1)), Y = v => 14 + (hi + pad - v) / ((hi + pad) - (lo - pad)) * 92;
+    $('exChart').innerHTML = `<polyline fill="none" style="stroke:var(--acc)" stroke-width="3" points="${pts.map((p, i) => X(i) + ',' + Y(p.kg)).join(' ')}"/>`
+      + pts.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.kg)}" r="4.5" style="fill:var(--acc)"/>`).join('')
+      + `<text x="${X(pts.length-1)}" y="${Y(pts[pts.length-1].kg) - 9}" text-anchor="end" font-size="12" font-weight="700" style="fill:var(--acc)">${fk(pts[pts.length-1].kg)} kg</text>`
+      + `<text x="26" y="126" font-size="10" style="fill:var(--mut)">${fd(pts[0].d)}</text><text x="306" y="126" text-anchor="end" font-size="10" style="fill:var(--mut)">${fd(pts[pts.length-1].d)}</text>`; }
+  else $('exChart').innerHTML = '<text x="160" y="70" text-anchor="middle" font-size="13" style="fill:var(--mut)">Note ta charge pour voir ta courbe</text>';
+  const rec = pts.length ? Math.max(...pts.map(p => p.kg)) : null, gain = pts.length ? +(rec - pts[0].kg).toFixed(1) : 0;
+  $('exStats').innerHTML = `<div class="stat"><b>${gain > 0 ? '+' : ''}${fk(gain)}</b><small>kg gagnés</small></div><div class="stat"><b>${rec != null ? fk(rec) : '–'}</b><small>record (kg)</small></div><div class="stat"><b>${h.length}</b><small>séance${h.length > 1 ? 's' : ''}</small></div>`;
+  $('exHist').innerHTML = h.slice().reverse().slice(0, 12).map(x => `<div class="hist"><span>${fd(x.d)}</span><b>${x.kg != null ? fk(x.kg) + ' kg · ' : ''}${x.tr ? x.reps.join('-') : x.reps.filter(Boolean).length + '/' + x.n + ' séries'}</b></div>`).join('') || '<div class="mut">Rien encore.</div>';
+  $('exSheet').classList.add('on'); }
+$('exClose').onclick = () => $('exSheet').classList.remove('on');
+function renderRecords() { const names = new Set(); Object.values(D.wo).forEach(w => { if (!w || !S[w.s]) return; S[w.s].ex.forEach((ex, j) => { if (w.kg && num(w.kg[j]) != null) names.add(exName(ex, +(w.alt && w.alt[j]) || 0)); }); });
+  const rows = [...names].map(n => { const p = hist(n).filter(x => x.kg != null), r = Math.max(...p.map(x => x.kg)); return {n, r, g: +(r - p[0].kg).toFixed(1)}; }).sort((a, b) => b.g - a.g || b.r - a.r);
+  $('recWrap').hidden = !rows.length;
+  $('recs').innerHTML = rows.map(x => `<button class="rec" data-prog="${esc(x.n)}"><span><b>${esc(x.n)}</b><div class="mut">record ${fk(x.r)} kg</div></span><span class="g">${x.g > 0 ? '+' + fk(x.g) + ' kg' : '—'}</span></button>`).join(''); }
+$('recs').onclick = e => { const b = e.target.closest('[data-prog]'); if (b) openProg(b.dataset.prog); };
 $('exList').addEventListener('change', e => { const inp = e.target.closest('.kg'); if (!inp) return; const k = keyOf(sel), sid = sessionFor(k), w = woFor(k), j = inp.dataset.j;
   const v = inp.value.replace(',', '.').trim(); w.kg[j] = v; if (v) D.last[lastKey(sid, j, +w.alt[j] || 0)] = v; save(); });
 
@@ -420,7 +493,7 @@ function renderProg() {
   for (let n = 0; n < 42; n++) { const dd = addD(g0, n), kk = keyOf(dd), s = score(kk), fut = kk > keyOf(t), pre = idxOf(dd) < 0;
     let c = s === 5 ? 'l3' : s >= VALID ? 'l2' : isMin(kk) ? 'min' : s > 0 ? 'l1' : ''; if (!fut && !pre && kk !== keyOf(t) && !ok(kk)) c += ' miss'; if (fut || pre) c += ' off'; if (kk === keyOf(t)) c += ' today';
     h += `<div class="d ${c}">${dd.getDate()}</div>`; }
-  $('grid').innerHTML = h;
+  $('grid').innerHTML = h; renderRecords();
   const ks = D.kg.slice().sort((a, b) => a.d < b.d ? -1 : 1), pts = [{d:'2026-12-12', kg:99.9}, ...ks];
   const last = pts[pts.length-1], diff = last.kg - 99.9;
   $('lastKg').textContent = `${String(last.kg).replace('.', ',')} kg · ${(diff > 0 ? '+' : '') + diff.toFixed(1).replace('.', ',')} kg`;
@@ -455,15 +528,16 @@ function flash(t) { const b = document.createElement('div'); b.className = 'toas
 
 // ---------- le savais-tu ----------
 const THEMES = {HISTOIRE:'Histoire', LIVRE:'Livre', CITATION:'Citation', CORPS:'Corps et santé'};
-let SAV = [], savOpen = {};
+let SAV = [], savOpen = {}, savMore = {};
 fetch('savoir.txt').then(r => r.ok ? r.text() : '').then(t => { SAV = t.split('\n').map(l => l.split('|').map(x => x.trim())).filter(f => THEMES[f[0]] && f.length >= 4); if (view === 'today') renderToday(); }).catch(() => {});
 const savFor = d => SAV.length ? SAV[(((idxOf(d) + 2) % SAV.length) + SAV.length) % SAV.length] : null;
 function renderSav() {
   const el = $('sav'), c = savFor(sel); if (!c) { el.hidden = true; return; } el.hidden = false;
   const y = savFor(addD(sel, -1)), k = keyOf(sel);
   el.innerHTML = `<b>Le savais-tu ?</b><span class="tag">${THEMES[c[0]]}</span><p>${esc(c[1])}</p>`
+    + (c[4] ? (savMore[k] ? `<p class="mut" style="font-size:14.5px;line-height:1.5">${esc(c[4])}</p>` : `<button class="lnk" id="savMore">En savoir plus ▾</button>`) : '')
     + (y ? `<div class="recall"><div class="mut">Rappel d'hier</div><b style="display:block;margin-top:4px">${esc(y[2])}</b>${savOpen[k] ? `<div style="margin-top:6px;color:var(--acc);font-weight:700">${esc(y[3])}</div>` : `<button class="pill" id="savShow">Voir la réponse</button>`}</div>` : '');
-  const b = $('savShow'); if (b) b.onclick = () => { savOpen[k] = 1; renderSav(); };
+  const b = $('savShow'); if (b) b.onclick = () => { savOpen[k] = 1; renderSav(); }; const m = $('savMore'); if (m) m.onclick = () => { savMore[k] = 1; renderSav(); };
 }
 
 // ---------- anglais ----------

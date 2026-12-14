@@ -1,4 +1,4 @@
-const CACHE = 'ch-2-0-v4';
+const CACHE = 'ch-2-0-v6';
 const FILES = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './anglais.txt', './savoir.txt'];
 // installe même si un fichier manque
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(new Request(f, {cache: 'reload'})).catch(() => {}))))); self.skipWaiting(); });
