@@ -115,6 +115,10 @@ textarea{width:100%;min-height:88px;border-radius:12px;border:1px solid var(--li
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.two button{margin:0}
 .w-ok{color:var(--ok);font-weight:700}.w-ko{color:var(--warn);font-weight:700;text-decoration:underline}
 .encenter{text-align:center}
+.sav{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:12px}
+.sav .tag{display:inline-block;font-size:12px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:10px;padding:1px 8px;margin-left:6px}
+.sav p{margin:8px 0 0;font-size:15.5px}
+.recall{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -145,6 +149,7 @@ textarea{width:100%;min-height:88px;border-radius:12px;border:1px solid var(--li
     <button class="enrow" id="enRow"><svg class="icon"><use href="#i-chat"/></svg><span><b id="enRowT">Anglais · 10 min</b><small id="enRowS">Bonus, hors score</small></span></button>
     <button class="minb" id="minb" aria-pressed="false">Jour minimum · 10 pompes, zéro fast-food, une prière</button>
     <div class="verse"><div id="vt"></div><cite id="vc"></cite></div>
+    <div class="sav" id="sav" hidden></div>
   </section>
 
   <!-- SÉANCE -->
@@ -201,7 +206,7 @@ textarea{width:100%;min-height:88px;border-radius:12px;border:1px solid var(--li
   <button class="big" id="cpAll">Copier une sauvegarde complète</button>
   <textarea id="restore" placeholder="Pour restaurer : colle ici une sauvegarde"></textarea>
   <button class="ghost" id="doRestore">Restaurer</button>
-  <div class="mut" style="margin-top:20px">CH 2.0 · version 3</div>
+  <div class="mut" style="margin-top:20px">CH 2.0 · version 4</div>
 </div></div>
 
 <!-- MINUTEUR -->
@@ -340,6 +345,7 @@ function renderToday() {
   const g = $('goS'); if (g) g.onclick = () => show('seance');
   const ed = D.en && D.en.days[k]; $('enRow').classList.toggle('done', !!ed);
   $('enRowT').textContent = ed ? `Anglais fait · ${ed.ok}/${ed.n} réussis` : 'Anglais · 10 min'; $('enRowS').textContent = ed ? 'Bonus du jour validé' : 'Bonus, hors score · touche pour commencer';
+  renderSav();
   const v = VERSES[((i % VERSES.length) + VERSES.length) % VERSES.length]; $('vt').textContent = v[0]; $('vc').textContent = v[1];
 }
 
@@ -446,6 +452,19 @@ $('doRestore').onclick = () => { const v = $('restore').value.trim(); if (!v.sta
 
 function flash(t) { const b = document.createElement('div'); b.className = 'toast'; b.textContent = t; document.body.appendChild(b); setTimeout(() => b.remove(), 2600); }
 
+
+// ---------- le savais-tu ----------
+const THEMES = {HISTOIRE:'Histoire', LIVRE:'Livre', CITATION:'Citation', CORPS:'Corps et santé'};
+let SAV = [], savOpen = {};
+fetch('savoir.txt').then(r => r.ok ? r.text() : '').then(t => { SAV = t.split('\n').map(l => l.split('|').map(x => x.trim())).filter(f => THEMES[f[0]] && f.length >= 4); if (view === 'today') renderToday(); }).catch(() => {});
+const savFor = d => SAV.length ? SAV[(((idxOf(d) + 2) % SAV.length) + SAV.length) % SAV.length] : null;
+function renderSav() {
+  const el = $('sav'), c = savFor(sel); if (!c) { el.hidden = true; return; } el.hidden = false;
+  const y = savFor(addD(sel, -1)), k = keyOf(sel);
+  el.innerHTML = `<b>Le savais-tu ?</b><span class="tag">${THEMES[c[0]]}</span><p>${esc(c[1])}</p>`
+    + (y ? `<div class="recall"><div class="mut">Rappel d'hier</div><b style="display:block;margin-top:4px">${esc(y[2])}</b>${savOpen[k] ? `<div style="margin-top:6px;color:var(--acc);font-weight:700">${esc(y[3])}</div>` : `<button class="pill" id="savShow">Voir la réponse</button>`}</div>` : '');
+  const b = $('savShow'); if (b) b.onclick = () => { savOpen[k] = 1; renderSav(); };
+}
 
 // ---------- anglais ----------
 if (!D.en) D.en = {items:{}, days:{}};
