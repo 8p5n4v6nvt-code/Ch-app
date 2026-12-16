@@ -235,7 +235,7 @@ textarea{width:100%;min-height:88px;border-radius:12px;border:1px solid var(--li
   <div class="mut" id="bkAge" style="margin-top:6px"></div>
   <textarea id="restore" placeholder="Pour restaurer : colle ici une sauvegarde"></textarea>
   <button class="ghost" id="doRestore">Restaurer</button>
-  <div class="mut" style="margin-top:20px">CH 2.0 · version 8</div>
+  <div class="mut" style="margin-top:20px">CH 2.0 · version 11</div>
 </div></div>
 
 <!-- PROGRESSION D'UN EXERCICE -->
@@ -329,7 +329,35 @@ const PLAN = {
  '2026-12-28':['Repos','Vélo ou marche 45-60 min','Karaté 18h-20h',null,''],
  '2026-12-29':['Repos','Séance D + HIIT','—','D',''],
  '2026-12-30':['10h20-18h','Pesée','Karaté 18h30 si faisable',null,'Bilan semaine 2'],
- '2026-12-31':['6h-13h45','—','Séance A à 15h30, puis réveillon','A','Repas de fête libre']};
+ '2026-12-31':['6h-13h45','—','Séance A à 15h30, puis réveillon','A','Repas de fête libre'],
+ '2027-01-01':["Férié", "Séance B (11h) ou marche si fatigue", "Repas de fête", "B", "Bonne année"],
+ '2027-01-02':["5h50-13h50", "—", "Séance C à 15h30, boîte à 10h", "C", "Couché 21h"],
+ '2027-01-03':["5h50-13h50", "—", "Marche 45 min, boîte à 10h", null, "Repos muscu"],
+ '2027-01-04':["Repos", "Vélo ou marche 45-60 min", "Karaté 18h-20h", null, ""],
+ '2027-01-05':["Repos", "Séance A + HIIT", "—", "A", ""],
+ '2027-01-06':["Formation P5 14h-22h", "Pesée + Séance B (9h30)", "Boîte à 19h", "B", "Formation aiguilleur Argenteuil poste 5"],
+ '2027-01-07':["Formation P5 14h-22h", "Séance C + HIIT (9h30)", "Boîte à 19h", "C", ""],
+ '2027-01-08':["EIA-EP 10h30-16h", "—", "Marche 45 min", null, "Repos muscu"],
+ '2027-01-09':["Repos", "—", "Karaté 12h-13h", null, ""],
+ '2027-01-10':["Repos", "Séance D + HIIT", "—", "D", ""],
+ '2027-01-11':["Formation P5 6h-14h", "Boîte à 10h", "Séance A à 15h30", "A", "Couché 21h toute la semaine"],
+ '2027-01-12':["Formation P5 6h-14h", "Boîte à 10h", "Séance B à 15h30", "B", ""],
+ '2027-01-13':["Formation P5 6h-14h", "Pesée avant le poste", "Marche 30 min", null, "Repos muscu · bilan semaine 4"],
+ '2027-01-14':["Formation P5 6h-14h", "Boîte à 10h", "Séance C à 15h30", "C", ""],
+ '2027-01-15':["Formation P5 6h-14h", "Boîte à 10h", "Séance D à 15h30", "D", ""],
+ '2027-01-16':["Repos", "—", "Karaté 12h-13h", null, ""],
+ '2027-01-17':["Repos", "Vélo ou marche 60 min", "Coucher tard pour préparer les nuits", null, ""],
+ '2027-01-18':["Nuit P5 22h-6h", "Séance A (10h)", "Sieste 14h-18h, boîte à 2h", "A", "Semaine de nuits"],
+ '2027-01-19':["Nuit P5 22h-6h", "Sommeil 7h-14h", "Séance B à 16h, boîte à 2h", "B", "Lunettes de soleil en rentrant"],
+ '2027-01-20':["Nuit P5 22h-6h", "Pesée en rentrant, avant de dormir", "Marche 30 min, boîte à 2h", null, "Repos muscu · bilan semaine 5"],
+ '2027-01-21':["Nuit P5 22h-6h", "Sommeil 7h-14h", "Séance C à 16h, boîte à 2h", "C", "Dernière nuit"],
+ '2027-01-22':["Fin de nuit 6h", "Sommeil jusqu'à 13h", "Marche 30 min, coucher 22h", null, "Récupération"],
+ '2027-01-23':["Repos", "—", "Karaté 12h-13h", null, ""],
+ '2027-01-24':["Repos", "Séance D + HIIT", "—", "D", ""],
+ '2027-01-25':["13h50-21h50", "Séance A (9h30)", "Boîte à 19h", "A", ""],
+ '2027-01-26':["Formation P5 14h-22h", "Séance B (9h30)", "Boîte à 19h", "B", "Jour 42 · bilan du lancement"],
+ '2027-01-27':["Formation P5 14h-22h", "Pesée + Séance C (9h30)", "Boîte à 19h", "C", "Croisière, jour 43"],
+ '2027-01-28':["Formation P5 14h-22h", "Séance D (9h30)", "Boîte à 19h", "D", "Fin du planning : envoie le suivant"]};
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -379,13 +407,15 @@ function setAct(k, v, key = keyOf(sel)) { const r = Object.assign({}, D.days[key
 
 function renderToday() {
   const k = keyOf(sel), i = idxOf(sel), r = D.days[k] || {}, sc = score(k), t = logical(), isT = k === keyOf(t);
-  $('dayName').textContent = isT ? "Aujourd'hui · " + fmt.format(sel) : cap(fmt.format(sel));
+  $('dayName').textContent = isT ? "Aujourd'hui · " + fmt.format(sel) : k === keyOf(addD(t, 1)) ? 'Demain · ' + fmt.format(sel) : cap(fmt.format(sel));
   $('dayNum').textContent = i < 0 ? `Départ dans ${-i} jour${-i>1?'s':''}` : i < 42 ? `Lancement · jour ${i+1}/42` : `Croisière · jour ${i+1}`;
-  $('next').disabled = k >= keyOf(t);
+  const fut = k > keyOf(t); $('next').disabled = k >= keyOf(addD(t, 7));
+  document.querySelectorAll('.tile').forEach(b => b.disabled = fut); $('minb').disabled = fut; $('enRow').hidden = fut;
+  document.querySelector('.tiles').style.opacity = fut ? .45 : 1; $('minb').style.opacity = fut ? .45 : 1;
   document.querySelectorAll('.tile').forEach((b, j) => { const on = !!r[b.dataset.k]; b.setAttribute('aria-pressed', on); $('seg'+j).classList.toggle('on', on); });
   $('ringN').textContent = sc + '/5';
   $('minb').setAttribute('aria-pressed', !!r.min);
-  $('scoreTxt').textContent = sc === 5 ? 'Signal allumé' : sc >= VALID ? 'Journée validée' : r.min ? 'Jour minimum tenu' : `Encore ${VALID-sc} pour valider`;
+  $('scoreTxt').textContent = k > keyOf(t) ? 'Jour à venir' : sc === 5 ? 'Signal allumé' : sc >= VALID ? 'Journée validée' : r.min ? 'Jour minimum tenu' : `Encore ${VALID-sc} pour valider`;
   const p = PLAN[k];
   $('planCard').innerHTML = p
     ? `<div class="row"><b>Au programme</b><span class="sp"></span><span class="mut">${esc(p[0])}</span></div><dl><dt>Matin</dt><dd>${esc(p[1])}</dd><dt>Soir</dt><dd>${esc(p[2])}</dd>${p[4] ? `<dt>Note</dt><dd>${esc(p[4])}</dd>` : ''}</dl>${p[3] ? `<button class="pill" id="goS">Ouvrir la séance ${p[3]}</button>` : ''}`
@@ -435,6 +465,7 @@ $('exList').addEventListener('click', e => {
   if (longFired) { longFired = false; return; }
   toggleSet(k, +b.dataset.j, +b.dataset.n); });
 function toggleSet(k, j, n, reps) {
+  if (k > keyOf(logical())) { flash('Séance à venir : tu pourras cocher tes séries ce jour-là.'); return; }
   const sid = sessionFor(k), w = woFor(k), ex = S[sid].ex[j]; if (!w.reps) w.reps = {};
   const a = w.sets[j] || (w.sets[j] = []), r = w.reps[j] || (w.reps[j] = []), was = !!a[n];
   if (reps === undefined) { a[n] = !a[n]; r[n] = a[n] ? targetReps(ex) : null; }
@@ -614,7 +645,21 @@ function buildSession() {
 let ES = null, enTick = null, voice = null;
 function pickVoice() { try { const vs = speechSynthesis.getVoices(); voice = vs.find(v => v.lang === 'en-US' && /Samantha|Alex|Ava|Nicky/.test(v.name)) || vs.find(v => v.lang === 'en-US') || vs.find(v => /^en/.test(v.lang)) || null; } catch(e) {} }
 try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch(e) {}
-function speak(txt, slow) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'en-US'; if (voice) u.voice = voice; u.rate = slow ? .7 : .95; speechSynthesis.speak(u); } catch(e) { flash("La voix n'est pas disponible sur cet appareil."); } }
+// iPhone : la voix doit être « débloquée » par un premier toucher, et cancel() juste avant speak() peut avaler la phrase
+let ttsReady = false;
+function unlockTTS() { if (ttsReady) return; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'en-US'; speechSynthesis.speak(u); ttsReady = true; pickVoice(); } catch(e) {} }
+document.addEventListener('touchend', unlockTTS, {passive:true}); document.addEventListener('click', unlockTTS);
+function speak(txt, slow) {
+  try {
+    if (!('speechSynthesis' in window)) { flash("La voix n'est pas disponible sur cet appareil."); return; }
+    const go = () => { const u = new SpeechSynthesisUtterance(txt); u.lang = 'en-US'; if (voice) u.voice = voice; u.rate = slow ? .7 : .95; u.volume = 1;
+      let started = false; u.onstart = () => { started = true; };
+      speechSynthesis.speak(u);
+      setTimeout(() => { if (!started && !speechSynthesis.speaking) flash("Pas de son ? Vérifie que l'iPhone n'est pas en mode silencieux et monte le volume."); }, 2500); };
+    if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, 120); } else go();
+    if (speechSynthesis.paused) speechSynthesis.resume();
+  } catch(e) { flash("La voix n'est pas disponible sur cet appareil."); }
+}
 function renderEn() {
   const t = todayK(), done = D.en.days[t];
   $('enHome').hidden = !!ES; $('enRun').hidden = !ES;
@@ -660,7 +705,7 @@ function renderEnCard() {
       : `<div class="enbox encenter"><div style="font-size:40px">🎙️</div><div class="mut">Dis ta phrase, puis touche le bouton</div></div><button class="big" id="enFlip">Voir la réponse</button>`);
   }
   $('enCard').innerHTML = h;
-  if (it.t === 'ECOUTE' && !st.res && !st.played) { st.played = 1; setTimeout(() => speak(f[0]), 250); }
+  if (it.t === 'ECOUTE' && !st.res && !st.played && ttsReady) { st.played = 1; setTimeout(() => speak(f[0]), 250); }
 }
 $('enCard').addEventListener('click', e => {
   if (!ES) return; const it = ES.items[ES.i], f = it.f, st = ES.st, b = e.target.closest('button'); if (!b) return;
@@ -679,17 +724,17 @@ function show(v) { const ch = v !== view; view = v; ['today','seance','en','prog
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v)); renderAll(); window.scrollTo(0, 0); }
 function renderAll() { if (view === 'today') renderToday(); else if (view === 'seance') renderSeance(); else if (view === 'en') renderEn(); else renderProg(); }
 document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); };
-$('tiles').onclick = e => { const b = e.target.closest('.tile'); if (b) { setAct(b.dataset.k); renderToday(); } };
-$('minb').onclick = () => { setAct('min'); renderToday(); };
+$('tiles').onclick = e => { const b = e.target.closest('.tile'); if (!b) return; if (keyOf(sel) > keyOf(logical())) { flash('Tu pourras cocher ce jour-là.'); return; } setAct(b.dataset.k); renderToday(); };
+$('minb').onclick = () => { if (keyOf(sel) > keyOf(logical())) return; setAct('min'); renderToday(); };
 $('prev').onclick = () => { sel = addD(sel, -1); followToday = false; renderToday(); };
-$('next').onclick = () => { if (keyOf(sel) < keyOf(logical())) { sel = addD(sel, 1); followToday = keyOf(sel) === keyOf(logical()); renderToday(); } };
+$('next').onclick = () => { if (keyOf(sel) < keyOf(addD(logical(), 7))) { sel = addD(sel, 1); followToday = keyOf(sel) === keyOf(logical()); renderToday(); } };
 // l'ouverture se rejoue chaque fois que tu reviens dans l'appli (après 20 s ailleurs)
 let hiddenAt = 0, pendingReload = false;
 const busy = () => !!ES || $('pick').classList.contains('on') || $('timer').classList.contains('on') || $('sheet').classList.contains('on') || $('exSheet').classList.contains('on') || document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hiddenAt = Date.now(); return; }
   const t = logical(), away = hiddenAt ? Date.now() - hiddenAt : 0;
-  if (keyOf(sel) > keyOf(t) || (away > 30 * 60000 && !busy())) followToday = true;
+  if (keyOf(sel) > keyOf(addD(t, 7)) || (away > 30 * 60000 && !busy())) followToday = true;
   if (followToday) sel = t;
   renderAll();
   if (pendingReload && !busy()) { location.reload(); return; }
