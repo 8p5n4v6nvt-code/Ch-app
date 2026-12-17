@@ -156,6 +156,20 @@ textarea{width:100%;min-height:88px;border-radius:12px;border:1px solid var(--li
 .chk.short{background:var(--acc);border-color:var(--acc);color:var(--onink)}
 .srow.done input{border-color:var(--ok)}
 .ex .row2{display:flex;gap:8px;align-items:center;margin-top:10px}
+.ssh{display:grid;grid-template-columns:30px 1fr 50px;gap:8px;margin-top:10px}
+.ssh .pn{font-size:12.5px;color:var(--mut);line-height:1.35}.ssh .pn b{display:inline;color:var(--acc);font-weight:800;margin-right:4px;font-size:13px}
+.srow2{display:grid;grid-template-columns:30px 1fr 50px;gap:8px;align-items:center}
+.srow2 .ssl{display:grid;gap:6px}.srow2 .ln{display:grid;grid-template-columns:18px 1fr 1fr;gap:6px;align-items:center}
+.srow2 .ln i{font-style:normal;font-weight:800;color:var(--acc);font-size:13px}
+.srow2 input{height:40px;width:100%;border-radius:12px;border:1px solid var(--line);background:var(--field);text-align:center;font-size:16px;padding:0 4px}
+.srow2 input::placeholder{color:var(--mut);opacity:.75}
+.srow2 .chk{height:86px}.srow2.done input{border-color:var(--ok)}
+.srows .sep{height:1px;background:var(--line);margin:2px 0}
+.ex.skipped{opacity:.6;border-style:dashed}
+.ex .row2{flex-wrap:wrap}
+.mini{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:none;font-size:13px;font-weight:600;color:var(--mut)}
+.noteIn{width:100%;height:42px;border-radius:12px;border:1px solid var(--acc);background:var(--field);padding:0 12px;font-size:16px;margin-top:8px}
+.hist span{white-space:nowrap}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -194,8 +208,10 @@ textarea{width:100%;min-height:88px;border-radius:12px;border:1px solid var(--li
     <h1>Séance</h1>
     <div class="mut" id="seanceDate"></div>
     <div class="chips" id="chips"></div>
-    <div class="card"><div class="row"><b id="sName"></b><span class="sp"></span><span class="mut" id="sProg"></span></div><div class="bar"><div id="sBar" style="width:0"></div></div><div class="mut">Touche une série quand elle est faite : le repos démarre. Machine prise ? « Remplacer ».</div></div>
+    <div class="card"><div class="row"><b id="sName"></b><span class="sp"></span><span class="mut" id="sProg"></span></div><div class="bar"><div id="sBar" style="width:0"></div></div><div class="mut" id="sTime"></div><div class="mut">Valide chaque série avec ✓ : le repos démarre. Machine prise ? « Remplacer ». Pas le temps ? « Passer ».</div></div>
+    <div class="goal" id="sInfo" hidden></div>
     <div id="exList"></div>
+    <button class="big" id="finishS">Terminer la séance</button>
   </section>
 
   <!-- ANGLAIS -->
@@ -221,6 +237,7 @@ textarea{width:100%;min-height:88px;border-radius:12px;border:1px solid var(--li
     <h2>Les six dernières semaines</h2>
     <div class="wk"><span>lun</span><span>mar</span><span>mer</span><span>jeu</span><span>ven</span><span>sam</span><span>dim</span></div>
     <div class="grid" id="grid"></div>
+    <div id="sesWrap" hidden><h2>Tes séances</h2><div class="stats" id="sesStats"></div><div class="card" id="sesList"></div></div>
     <div id="recWrap" hidden><h2>Tes records</h2><div class="mut">Gain depuis ta première séance notée</div><div id="recs"></div></div>
     <h2>Poids</h2>
     <div class="card"><div class="mut">Départ 99,9 kg · objectif 95-96 kg au 26 janv.</div><b id="lastKg" style="font-size:22px"></b>
@@ -246,7 +263,7 @@ textarea{width:100%;min-height:88px;border-radius:12px;border:1px solid var(--li
   <div class="mut" id="bkAge" style="margin-top:6px"></div>
   <textarea id="restore" placeholder="Pour restaurer : colle ici une sauvegarde"></textarea>
   <button class="ghost" id="doRestore">Restaurer</button>
-  <div class="mut" style="margin-top:20px">CH 2.0 · version 12</div>
+  <div class="mut" style="margin-top:20px">CH 2.0 · version 17</div>
 </div></div>
 
 <!-- PROGRESSION D'UN EXERCICE -->
@@ -326,31 +343,31 @@ const S = {
     ['HIIT vélo',1,'15 min','0','30 s fort / 60 s calme',['HIIT rameur']]]}};
 const PLAN = {
  '2026-12-16':['Congé','Pesée à jeun + photo','Karaté 18h30-20h',null,'Jour 1'],
- '2026-12-17':['Congé','Séance A + HIIT','—','A',''],
+ '2026-12-17':['Congé','Séance A + HIIT (10h)','—','A',''],
  '2026-12-18':['14h-22h','Séance B (9h30)','Boîte à 19h','B',''],
  '2026-12-19':['13h50-21h50','Marche 45 min','Boîte à 19h',null,'Repos muscu'],
- '2026-12-20':['13h50-21h50','Séance C + HIIT','Boîte à 19h','C',''],
+ '2026-12-20':['13h50-21h50','Séance C + HIIT (9h30)','Boîte à 19h','C',''],
  '2026-12-21':['Repos','Vélo ou marche 45-60 min','Karaté 18h-20h',null,''],
- '2026-12-22':['Repos','Séance D + HIIT','—','D',''],
- '2026-12-23':['14h05-22h05','Pesée + Séance A','Boîte à 19h','A','Bilan semaine 1'],
- '2026-12-24':['13h50-21h50','Séance B','Boîte, puis réveillon','B','Repas de fête libre'],
+ '2026-12-22':['Repos','Séance D + HIIT (10h)','—','D',''],
+ '2026-12-23':['14h05-22h05','Pesée + Séance A (9h30)','Boîte à 19h','A','Bilan semaine 1'],
+ '2026-12-24':['13h50-21h50','Séance B (9h30)','Boîte, puis réveillon','B','Repas de fête libre'],
  '2026-12-25':['13h50-22h20','Marche 45 min','Boîte à 19h',null,'Repos muscu'],
- '2026-12-26':['13h50-21h50','Séance C + HIIT','Boîte à 19h','C',''],
+ '2026-12-26':['13h50-21h50','Séance C + HIIT (9h30)','Boîte à 19h','C',''],
  '2026-12-27':['13h50-21h50','Marche 45 min','Boîte à 19h',null,'Repos muscu'],
  '2026-12-28':['Repos','Vélo ou marche 45-60 min','Karaté 18h-20h',null,''],
- '2026-12-29':['Repos','Séance D + HIIT','—','D',''],
+ '2026-12-29':['Repos','Séance D + HIIT (10h)','—','D',''],
  '2026-12-30':['10h20-18h','Pesée','Karaté 18h30 si faisable',null,'Bilan semaine 2'],
  '2026-12-31':['6h-13h45','—','Séance A à 15h30, puis réveillon','A','Repas de fête libre'],
  '2027-01-01':["Férié", "Séance B (11h) ou marche si fatigue", "Repas de fête", "B", "Bonne année"],
  '2027-01-02':["5h50-13h50", "—", "Séance C à 15h30, boîte à 10h", "C", "Couché 21h"],
  '2027-01-03':["5h50-13h50", "—", "Marche 45 min, boîte à 10h", null, "Repos muscu"],
  '2027-01-04':["Repos", "Vélo ou marche 45-60 min", "Karaté 18h-20h", null, ""],
- '2027-01-05':["Repos", "Séance A + HIIT", "—", "A", ""],
+ '2027-01-05':["Repos", "Séance A + HIIT (10h)", "—", "A", ""],
  '2027-01-06':["Formation P5 14h-22h", "Pesée + Séance B (9h30)", "Boîte à 19h", "B", "Formation aiguilleur Argenteuil poste 5"],
  '2027-01-07':["Formation P5 14h-22h", "Séance C + HIIT (9h30)", "Boîte à 19h", "C", ""],
  '2027-01-08':["EIA-EP 10h30-16h", "—", "Marche 45 min", null, "Repos muscu"],
  '2027-01-09':["Repos", "—", "Karaté 12h-13h", null, ""],
- '2027-01-10':["Repos", "Séance D + HIIT", "—", "D", ""],
+ '2027-01-10':["Repos", "Séance D + HIIT (10h)", "—", "D", ""],
  '2027-01-11':["Formation P5 6h-14h", "Boîte à 10h", "Séance A à 15h30", "A", "Couché 21h toute la semaine"],
  '2027-01-12':["Formation P5 6h-14h", "Boîte à 10h", "Séance B à 15h30", "B", ""],
  '2027-01-13':["Formation P5 6h-14h", "Pesée avant le poste", "Marche 30 min", null, "Repos muscu · bilan semaine 4"],
@@ -364,7 +381,7 @@ const PLAN = {
  '2027-01-21':["Nuit P5 22h-6h", "Sommeil 7h-14h", "Séance C à 16h, boîte à 2h", "C", "Dernière nuit"],
  '2027-01-22':["Fin de nuit 6h", "Sommeil jusqu'à 13h", "Marche 30 min, coucher 22h", null, "Récupération"],
  '2027-01-23':["Repos", "—", "Karaté 12h-13h", null, ""],
- '2027-01-24':["Repos", "Séance D + HIIT", "—", "D", ""],
+ '2027-01-24':["Repos", "Séance D + HIIT (10h)", "—", "D", ""],
  '2027-01-25':["13h50-21h50", "Séance A (9h30)", "Boîte à 19h", "A", ""],
  '2027-01-26':["Formation P5 14h-22h", "Séance B (9h30)", "Boîte à 19h", "B", "Jour 42 · bilan du lancement"],
  '2027-01-27':["Formation P5 14h-22h", "Pesée + Séance C (9h30)", "Boîte à 19h", "C", "Croisière, jour 43"],
@@ -441,8 +458,33 @@ function renderToday() {
 // ---------- séance ----------
 function nextInRotation(k) { const order = 'ABCD'; let last = null; Object.keys(D.wo).filter(x => x < k).sort().forEach(x => { if (D.wo[x].s) last = D.wo[x].s; }); return last ? order[(order.indexOf(last)+1) % 4] : 'A'; }
 function sessionFor(k) { return (D.wo[k] && D.wo[k].s) || (PLAN[k] && PLAN[k][3]) || nextInRotation(k); }
+function planTime(pl) { if (!pl || !pl[3]) return ''; const t = [pl[1], pl[2]].find(x => /Séance/.test(x)) || ''; const m = /(\d{1,2})h(\d{2})?/.exec(t.slice(t.indexOf('Séance'))) || /(\d{1,2})h(\d{2})?/.exec(t); return m ? m[1] + 'h' + (m[2] || '') : ''; }
+function nS(w, j, e) { return e[1] < 2 ? 1 : Math.max(1, Math.min(e[1] + 3, e[1] + ((w && w.xs && w.xs[j]) || 0))); }
+const isSkip = (w, j) => !!(w && w.skip && w.skip[j]);
+const BW = /pompes|dips|planche|superman|tractions|crunch au sol/i;
+let openNote = null;
+function checkDone(k) { const sid = sessionFor(k), w = D.wo[k]; if (!w || w.s !== sid) return false;
+  const any = S[sid].ex.some((x, j) => (w.sets[j] || []).some(Boolean));
+  const all = S[sid].ex.every((x, j) => isSkip(w, j) || (w.sets[j] || []).filter(Boolean).length >= nS(w, j, x));
+  if (any && all) { if (w.done) return true; setAct('sport', true, k); w.done = Date.now(); save();
+    const nsk = S[sid].ex.filter((x, j) => isSkip(w, j)).length; flash(`Séance terminée${nsk ? ` (${nsk} exercice${nsk > 1 ? 's' : ''} passé${nsk > 1 ? 's' : ''})` : ''}. Case Sport cochée.`); return true; }
+  return false; }
+function ssParts(e, a) { const ps = exName(e, a).split(' + '), ts = String(e[2]).split('+');
+  return ps.length === 2 && ts.length === 2 ? ps.map((p, i) => { const t = ts[i].trim(); return {name: cap(p.trim()), t, time: /s$/.test(t), tr: parseInt(t, 10) || null}; }) : null; }
 function altOf(w, sid, j) { return w && w.alt && w.alt[j] != null ? +w.alt[j] : +((D.altPref || {})[sid + ':' + j] || 0); }
 function setKg(w, j, n) { const v = w.sk && w.sk[j] && w.sk[j][n]; return num(v != null && v !== '' ? v : w.kg && w.kg[j]); }
+function ssHtml(e, a, j, w, st, k) { const ps = ssParts(e, a), pv = ps.map(p => prevOf(p.name, k));
+  const A = [[w.sk, w.reps], [w.sk2, w.reps2]];
+  const head = `<div class="ssh"><span></span><div class="pn">${ps.map((p, i) => `<div><b>${'AB'[i]}</b>${esc(p.name)} · ${p.time ? 'secondes' : 'kg · reps'}</div>`).join('')}</div><span></span></div>`;
+  const rows = Array.from({length: nS(w, j, e)}, (_, n) => { const on = !!st[n]; let short = false;
+    const lines = ps.map((p, i) => { const sk = (A[i][0] && A[i][0][j]) || [], rr = (A[i][1] && A[i][1][j]) || [], q = pv[i];
+      if (on && p.tr && rr[n] != null && rr[n] < p.tr) short = true;
+      const phR = (q && q.reps[n]) || p.tr || (p.time ? 'sec' : 'reps');
+      const phK = (n > 0 && sk[n-1] ? fk(sk[n-1]) : '') || (q && q.kgs[n] != null ? fk(q.kgs[n]) : '') || (q && q.kg != null ? fk(q.kg) : '') || (BW.test(p.name) ? 'PDC' : 'kg');
+      const kIn = p.time ? '<span></span>' : `<input class="ik" data-p="${i}" data-j="${j}" data-n="${n}" inputmode="decimal" placeholder="${esc(phK)}" value="${esc(sk[n] ? fk(sk[n]) : '')}" aria-label="Charge ${'AB'[i]} série ${n+1}">`;
+      return `<div class="ln"><i>${'AB'[i]}</i>${kIn}<input class="ir" data-p="${i}" data-j="${j}" data-n="${n}" inputmode="numeric" placeholder="${esc(phR)}" value="${rr[n] != null ? rr[n] : ''}" aria-label="${p.time ? 'Secondes' : 'Répétitions'} ${'AB'[i]} série ${n+1}"></div>`; }).join('');
+    return `<div class="srow2 ${on ? 'done' : ''}"><span class="sn">S${n+1}</span><div class="ssl">${lines}</div><button class="chk ss ${on ? (short ? 'short' : 'on') : ''}" data-j="${j}" data-n="${n}" aria-label="Valider la série ${n+1}">✓</button></div>`; }).join('<div class="sep"></div>');
+  return `<div class="srows">${head}${rows}</div>`; }
 function prevOf(name, k) { const h = hist(name).filter(x => x.d < k); return h[h.length - 1] || null; }
 function woFor(k) { const sid = sessionFor(k); let w = D.wo[k]; if (!w || w.s !== sid) w = D.wo[k] = {s: sid, sets: {}, kg: {}, alt: {}}; if (!w.alt) w.alt = {}; return w; }
 const exName = (e, a) => a ? e[5][a-1] : e[0];
@@ -453,31 +495,57 @@ function renderSeance() {
   $('seanceDate').textContent = cap(fmt.format(sel));
   $('chips').innerHTML = 'ABCD'.split('').map(x => `<button class="chip ${x===sid?'on':''}" data-s="${x}">${esc(S[x].n)}</button>`).join('');
   $('sName').textContent = s.n;
+  const pl = PLAN[k], started = D.wo[k] && Object.values(D.wo[k].sets || {}).some(a => a.some(Boolean));
+  $('sInfo').hidden = !(pl && !pl[3] && !started);
+  if (pl && !pl[3]) $('sInfo').innerHTML = `<b>Pas de muscu prévue ce jour-là</b>${[pl[1], pl[2]].filter(x => x && x !== '—').map(esc).join(' · ')}. Si tu veux quand même t'entraîner, voici ta prochaine séance.`;
   let tot = 0, done = 0;
-  $('exList').innerHTML = s.ex.map((e, j) => { const st = w.sets[j] || []; tot += e[1]; const dn = st.filter(Boolean).length; done += dn;
+  let skN = 0;
+  $('exList').innerHTML = s.ex.map((e, j) => { const st = w.sets[j] || [], N = nS(w, j, e), skp = isSkip(w, j); tot += N; const dn = st.slice(0, N).filter(Boolean).length; done += dn; if (skp) skN += N - dn;
     const a = altOf(w, sid, j), nm = exName(e, a), pv = prevOf(nm, k), tr = targetReps(e);
     const alts = openAlt === j ? `<div class="alts"><div class="mut">Machine prise ? Remplace par :</div>${[e[0], ...e[5]].map((n, x) => `<button data-alt="${x}" data-j="${j}" class="${x===a?'cur':''}">${x===a?'✓ ':''}${esc(n)}</button>`).join('')}</div>` : '';
-    return `<div class="ex ${dn===e[1]?'done':''}"><b>${j+1}. ${esc(exName(e, a))}</b><div class="tip">${e[1]>1?e[1]+' × '+esc(e[2]):esc(e[2])} · repos ${e[3]==='0'?'—':e[3]}${e[4]?' · '+esc(e[4]):''}${a?' · remplace '+esc(e[0]):''}</div>
-      ${e[1] > 1 ? `<div class="srows"><div class="shead"><span></span><span>kg</span><span>reps</span><span></span></div>${Array.from({length: e[1]}, (_, n) => {
+    if (skp) return `<div class="ex skipped"><b>${j+1}. ${esc(nm)}</b><div class="tip">Passé aujourd'hui${dn ? ` après ${dn} série${dn > 1 ? 's' : ''}` : ''}</div><div class="row2"><button class="mini" data-unskip="${j}">↺ Reprendre</button></div></div>`;
+    return `<div class="ex ${dn===N?'done':''}"><b>${j+1}. ${esc(exName(e, a))}</b><div class="tip">${e[1]>1?N+' × '+esc(e[2]):esc(e[2])}${e[1]>1 && N !== e[1] ? ` (prévu ${e[1]})` : ''} · repos ${e[3]==='0'?'—':e[3]}${e[4]?' · '+esc(e[4]):''}${a?' · remplace '+esc(e[0]):''}</div>
+      ${e[1] > 1 && ssParts(e, a) ? ssHtml(e, a, j, w, st, k) : e[1] > 1 ? `<div class="srows"><div class="shead"><span></span><span>kg</span><span>reps</span><span></span></div>${Array.from({length: N}, (_, n) => {
           const sk = (w.sk && w.sk[j]) || [], rr = (w.reps && w.reps[j]) || [], on = !!st[n];
-          const phK = (n > 0 && sk[n-1] ? fk(sk[n-1]) : '') || (pv && pv.kgs[n] != null ? fk(pv.kgs[n]) : '') || (pv && pv.kg != null ? fk(pv.kg) : '') || (w.kg && w.kg[j]) || 'kg';
+          const phK = (n > 0 && sk[n-1] ? fk(sk[n-1]) : '') || (pv && pv.kgs[n] != null ? fk(pv.kgs[n]) : '') || (pv && pv.kg != null ? fk(pv.kg) : '') || (w.kg && w.kg[j]) || (BW.test(nm) ? 'PDC' : 'kg');
           const phR = (pv && pv.reps[n]) || tr || 'reps', short = on && tr && rr[n] != null && rr[n] < tr;
           return `<div class="srow ${on ? 'done' : ''}"><span class="sn">S${n+1}</span><input class="ik" data-j="${j}" data-n="${n}" inputmode="decimal" placeholder="${esc(phK)}" value="${esc(sk[n] ? fk(sk[n]) : '')}" aria-label="Charge série ${n+1}"><input class="ir" data-j="${j}" data-n="${n}" inputmode="numeric" placeholder="${esc(phR)}" value="${rr[n] != null && on ? rr[n] : (rr[n] != null ? rr[n] : '')}" aria-label="Répétitions série ${n+1}"><button class="chk ${on ? (short ? 'short' : 'on') : ''}" data-j="${j}" data-n="${n}" aria-label="Valider la série ${n+1}">✓</button></div>`; }).join('')}</div>`
         : `<div class="sets"><button class="set ${st[0] ? 'on' : ''}" data-j="${j}" data-n="0" aria-label="Fait">✓</button><span class="mut">Touche quand c'est fait</span></div>`}
-      ${e[5] && e[5].length ? `<div class="row2"><button class="swap" style="margin-left:0" data-sw="${j}">⇄ Remplacer</button></div>` : ''}
-      ${e[1]>1 ? goalHtml(nm, e, k) : ''}
-      ${e[1]>1 && (pv || hist(nm).length) ? `<div class="tip">${pv ? 'Dernière fois : ' + esc(pv.detail) + ' · ' : ''}<button class="lnk" data-prog="${esc(nm)}">📈 Voir ma progression</button></div>` : ''}${alts}</div>`; }).join('');
-  $('sProg').textContent = `${done}/${tot} séries`; $('sBar').style.width = (tot ? done/tot*100 : 0) + '%';
+      <div class="row2">${e[5] && e[5].length ? `<button class="swap" style="margin-left:0" data-sw="${j}">⇄ Remplacer</button>` : ''}${e[1] > 1 ? `<button class="mini" data-xs="${j}" data-d="1">+ Série</button>${N > 1 ? `<button class="mini" data-xs="${j}" data-d="-1">− Série</button>` : ''}` : ''}${dn < N ? `<button class="mini" data-skip="${j}">Passer</button>` : ''}</div>
+      ${openNote === j ? `<input class="noteIn" data-nm="${esc(nm)}" maxlength="80" placeholder="Réglage machine, sensation, douleur…" value="${esc((D.notes || {})[nm] || '')}">` : `<button class="lnk" data-note="${j}">📝 ${(D.notes || {})[nm] ? esc(D.notes[nm]) : 'Ajouter une note (réglage, sensation…)'}</button>`}
+      ${e[1]>1 ? (ssParts(e, a) ? ssParts(e, a).map(p => goalHtml(p.name, [0, e[1], p.t], k, p.tr)).join('') : goalHtml(nm, e, k)) : ''}
+      ${e[1]>1 && ssParts(e, a) ? ssParts(e, a).map((p, i) => { const q = prevOf(p.name, k); return q || hist(p.name).length ? `<div class="tip"><b style="display:inline;font-size:13px;color:var(--acc)">${'AB'[i]}</b> ${q ? 'Dernière fois : ' + esc(q.detail) + ' · ' : ''}<button class="lnk" data-prog="${esc(p.name)}">📈 Progression</button></div>` : ''; }).join('')
+        : e[1]>1 && (pv || hist(nm).length) ? `<div class="tip">${pv ? 'Dernière fois : ' + esc(pv.detail) + ' · ' : ''}<button class="lnk" data-prog="${esc(nm)}">📈 Voir ma progression</button></div>` : ''}${alts}</div>`; }).join('');
+  $('sProg').textContent = `${done}/${tot - skN} séries${skN ? ' · ' + skN + ' passées' : ''}`; $('sBar').style.width = (tot ? (done + skN)/tot*100 : 0) + '%';
+  const wt = D.wo[k] && D.wo[k].s === sid ? D.wo[k] : null, hm = t => new Date(t).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
+  const pt = planTime(PLAN[k]);
+  $('sTime').textContent = wt && wt.t0 ? `Début ${hm(wt.t0)} · ${Math.max(1, Math.round(((wt.done || wt.t1 || Date.now()) - wt.t0) / 60000))} min${wt.done ? ' · terminée' : ''}${pt ? ' · prévue à ' + pt : ''}` : pt ? `Prévue à ${pt}` : '';
+  $('finishS').hidden = !!(wt && wt.done) || k > keyOf(logical()) || !wt || !s.ex.some((x, j) => (wt.sets[j] || []).some(Boolean));
 }
+$('finishS').onclick = () => { const k = keyOf(sel), w = D.wo[k]; if (!w) return; const sid = w.s; w.skip = w.skip || {};
+  S[sid].ex.forEach((x, j) => { if ((w.sets[j] || []).filter(Boolean).length < nS(w, j, x)) w.skip[j] = true; }); save(); checkDone(k); renderSeance(); };
 let pendingSwitch = 0;
 $('chips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; const k = keyOf(sel), cur = D.wo[k];
   if (cur && cur.s !== b.dataset.s && Object.values(cur.sets || {}).some(a => a.some(Boolean))) { const now = Date.now(); if (now - pendingSwitch > 2500) { pendingSwitch = now; flash('Touche encore pour changer de séance (les séries cochées seront effacées).'); return; } }
   D.wo[k] = {s: b.dataset.s, sets: {}, kg: {}, alt: {}}; openAlt = null; save(); renderSeance(); };
+$('exList').addEventListener('focusout', e => { if (e.target.closest('.noteIn')) { openNote = null; setTimeout(renderSeance, 0); } });
 $('exList').addEventListener('click', e => {
   const k = keyOf(sel);
   const sw = e.target.closest('[data-sw]'); if (sw) { const j = +sw.dataset.sw; openAlt = openAlt === j ? null : j; renderSeance(); return; }
-  const al = e.target.closest('[data-alt]'); if (al) { const w = woFor(k), j = al.dataset.j; w.alt[j] = +al.dataset.alt; w.kg[j] = ''; if (w.sk) w.sk[j] = []; if (w.reps) w.reps[j] = []; D.altPref = D.altPref || {}; D.altPref[w.s + ':' + j] = +al.dataset.alt; openAlt = null; save(); renderSeance(); return; }
+  const al = e.target.closest('[data-alt]'); if (al) { const w = woFor(k), j = al.dataset.j; w.alt[j] = +al.dataset.alt; w.kg[j] = ''; if (w.sk) w.sk[j] = []; if (w.reps) w.reps[j] = []; if (w.sk2) w.sk2[j] = []; if (w.reps2) w.reps2[j] = []; D.altPref = D.altPref || {}; D.altPref[w.s + ':' + j] = +al.dataset.alt; openAlt = null; save(); renderSeance(); return; }
   const pg = e.target.closest('[data-prog]'); if (pg) return openProg(pg.dataset.prog);
+  const fu = k > keyOf(logical());
+  const sk = e.target.closest('[data-skip]'); if (sk) { if (fu) return; const w = woFor(k); w.skip = w.skip || {}; w.skip[sk.dataset.skip] = true; save(); if (!checkDone(k)) renderSeance(); else renderSeance(); return; }
+  const us = e.target.closest('[data-unskip]'); if (us) { const w = woFor(k); if (w.skip) delete w.skip[us.dataset.unskip]; w.done = null; save(); renderSeance(); return; }
+  const xs = e.target.closest('[data-xs]'); if (xs) { if (fu) return; const w = woFor(k), j = +xs.dataset.xs, ex = S[w.s].ex[j]; w.xs = w.xs || {}; w.xs[j] = (w.xs[j] || 0) + (+xs.dataset.d);
+    w.xs[j] = nS(w, j, ex) - ex[1]; const N = nS(w, j, ex); ['sets', 'reps', 'sk', 'reps2', 'sk2'].forEach(f => { if (w[f] && w[f][j]) w[f][j] = w[f][j].slice(0, N); }); if (+xs.dataset.d > 0) w.done = null; save(); checkDone(k); renderSeance(); return; }
+  const nt = e.target.closest('[data-note]'); if (nt) { openNote = +nt.dataset.note; renderSeance(); const i = document.querySelector('.noteIn'); if (i) i.focus(); return; }
+  const cs = e.target.closest('.chk.ss'); if (cs) { const row = cs.closest('.srow2'), j = +cs.dataset.j, n = +cs.dataset.n, w0 = woFor(k);
+    if (!(w0.sets[j] || [])[n]) { const rd = i => { const ik = row.querySelector(`.ik[data-p="${i}"]`), ir = row.querySelector(`.ir[data-p="${i}"]`);
+        const kv = ik ? (ik.value || (/^[\d.,]+$/.test(ik.placeholder) ? ik.placeholder : '')).replace(',', '.').trim() : '', rv = parseInt(ir.value || ir.placeholder, 10); return [kv, isNaN(rv) ? null : rv]; };
+      const [k1, r1] = rd(0), [k2, r2] = rd(1); w0.sk2 = w0.sk2 || {}; w0.reps2 = w0.reps2 || {}; (w0.sk2[j] || (w0.sk2[j] = []))[n] = k2; (w0.reps2[j] || (w0.reps2[j] = []))[n] = r2;
+      toggleSet(k, j, n, r1 == null ? undefined : r1, k1, true); } else toggleSet(k, j, n, undefined, '', true);
+    return; }
   const ck = e.target.closest('.chk'); if (ck) { const row = ck.closest('.srow'), ik = row.querySelector('.ik'), ir = row.querySelector('.ir');
     const kv = (ik.value || (/^[\d.,]+$/.test(ik.placeholder) ? ik.placeholder : '')).replace(',', '.').trim(), rv = parseInt(ir.value || ir.placeholder, 10);
     toggleSet(k, +ck.dataset.j, +ck.dataset.n, isNaN(rv) ? undefined : rv, kv, true); return; }
@@ -492,15 +560,15 @@ function toggleSet(k, j, n, reps, kg, fromChk) {
   if (fromChk) { if (was) a[n] = false; else { a[n] = true; r[n] = reps != null ? reps : targetReps(ex); if (!w.sk) w.sk = {}; const sk = w.sk[j] || (w.sk[j] = []); if (kg) { sk[n] = kg; D.last[lastKey(sid, j, w.alt[j])] = kg; } } }
   else if (reps === undefined) { a[n] = !a[n]; r[n] = a[n] ? targetReps(ex) : null; }
   else { a[n] = reps > 0; r[n] = reps > 0 ? reps : null; }
+  if (a[n]) { w.t0 = w.t0 || Date.now(); w.t1 = Date.now(); } else w.done = null;
   save();
-  const all = S[sid].ex.every((x, jj) => (w.sets[jj] || []).filter(Boolean).length === x[1]);
-  if (all) { setAct('sport', true, k); renderSeance(); flash('Séance terminée. Case Sport cochée.'); return; }
+  if (a[n] && !was && checkDone(k)) { renderSeance(); return; }
   if (a[n] && !was && ex[3] !== '0') {
     const alt = +w.alt[j] || 0, lk = (w.sk && w.sk[j] && w.sk[j][n]) || w.kg[j], kgTxt = lk ? ` · ${String(lk).replace('.', ',')} kg` : '';
     let nx;
-    const left = a.slice(0, ex[1]).filter(Boolean).length;
-    if (left < ex[1]) nx = `Prochaine : série ${left+1}/${ex[1]}<br><b>${esc(exName(ex, alt))}</b>${esc(kgTxt)}`;
-    else { const ne = S[sid].ex[j+1]; nx = ne ? `Exercice suivant<br><b>${esc(exName(ne, +w.alt[j+1] || 0))}</b>` : 'Dernier effort, tu y es.'; }
+    const NN = nS(w, j, ex), left = a.slice(0, NN).filter(Boolean).length;
+    if (left < NN) nx = `Prochaine : série ${left+1}/${NN}<br><b>${esc(exName(ex, alt))}</b>${esc(kgTxt)}`;
+    else { let jn = j + 1; while (S[sid].ex[jn] && (isSkip(w, jn) || (w.sets[jn] || []).filter(Boolean).length >= nS(w, jn, S[sid].ex[jn]))) jn++; const ne = S[sid].ex[jn]; nx = ne ? `Exercice suivant<br><b>${esc(exName(ne, altOf(w, sid, jn)))}</b>` : 'Dernier effort, tu y es.'; }
     startTimer(ex[3], nx);
   }
   renderSeance();
@@ -533,21 +601,25 @@ $('exList').addEventListener('contextmenu', e => { if (e.target.closest('.set'))
 // ---------- progression ----------
 function targetReps(ex) { const m = /^(\d+)(\+\d+)?$/.exec(ex[2]); return m ? +m[1] : null; }
 const num = v => { const x = parseFloat(String(v || '').replace(',', '.')); return isNaN(x) ? null : x; };
+function histEntry(d, w, j, nSets, kgOf, repOf, tr) { const sets = w.sets[j] || [], done = sets.filter(Boolean).length;
+  const kgs = Array.from({length: nSets}, (_, n) => kgOf(n)); if (!done && kgs.every(x => x == null)) return null;
+  const reps = Array.from({length: nSets}, (_, n) => sets[n] ? (repOf(n) != null ? repOf(n) : tr) : 0);
+  const dk = kgs.filter((x, n) => sets[n] && x != null), kg = dk.length ? Math.max(...dk) : (kgs.find(x => x != null) ?? null);
+  const detail = nSets > 1 ? (Array.from({length: nSets}, (_, n) => sets[n] ? (kgs[n] != null ? fk(kgs[n]) + '×' : '') + (reps[n] || '') : null).filter(Boolean).join(' · ') || (kg != null ? fk(kg) + ' kg' : '')) + (done < nSets ? ` (${done}/${nSets})` : '') : 'fait';
+  return {d, kg, kgs, reps, detail, full: tr ? done === nSets && reps.every(r => r >= tr) : false, n: nSets, tr}; }
 function hist(name) { const out = [];
   Object.keys(D.wo).sort().forEach(d => { const w = D.wo[d]; if (!w || !S[w.s]) return;
-    S[w.s].ex.forEach((ex, j) => { const a = altOf(w, w.s, j); if (exName(ex, a) !== name) return;
-      const sets = w.sets[j] || [], done = sets.filter(Boolean).length, tr = targetReps(ex);
-      const kgs = Array.from({length: ex[1]}, (_, n) => setKg(w, j, n));
-      if (!done && kgs.every(x => x == null)) return;
-      const reps = Array.from({length: ex[1]}, (_, n) => sets[n] ? ((w.reps && w.reps[j] && w.reps[j][n] != null) ? w.reps[j][n] : tr) : 0);
-      const dk = kgs.filter((x, n) => sets[n] && x != null), kg = dk.length ? Math.max(...dk) : (kgs.find(x => x != null) ?? null);
-      const detail = ex[1] > 1 ? (Array.from({length: ex[1]}, (_, n) => sets[n] ? (kgs[n] != null ? fk(kgs[n]) + '×' : '') + (reps[n] || '') : null).filter(Boolean).join(' · ') || (kg != null ? fk(kg) + ' kg' : '')) + (done < ex[1] ? ` (${done}/${ex[1]})` : '') : 'fait';
-      out.push({d, kg, kgs, reps, detail, full: tr ? done === ex[1] && reps.every(r => r >= tr) : false, n: ex[1], tr}); }); });
+    S[w.s].ex.forEach((ex, j) => { const a = altOf(w, w.s, j), ps = ssParts(ex, a); let e = null;
+      const g = (o, n) => { const v = o && o[j] && o[j][n]; return v != null && v !== '' ? v : null; };
+      if (ps) { const i = ps.findIndex(p => p.name === name); if (i < 0) return;
+        e = histEntry(d, w, j, nS(w, j, ex), n => num(g(i ? w.sk2 : w.sk, n) ?? (i ? null : w.kg && w.kg[j])), n => g(i ? w.reps2 : w.reps, n), ps[i].tr); }
+      else { if (exName(ex, a) !== name) return; e = histEntry(d, w, j, nS(w, j, ex), n => setKg(w, j, n), n => g(w.reps, n), targetReps(ex)); }
+      if (e) out.push(e); }); });
   return out; }
-function goalHtml(name, ex, k) { const h = hist(name).filter(x => x.d < k && x.kg != null); if (h.length < 2) return '';
+function goalHtml(name, ex, k, trp) { const h = hist(name).filter(x => x.d < k && x.kg != null); if (h.length < 2) return '';
   const [p, q] = h.slice(-2); if (!(p.full && q.full && p.kg === q.kg)) return '';
   const step = q.kg < 10 ? 1 : 2.5, g = +(q.kg + step).toFixed(1);
-  return `<div class="goal"><b>💪 Objectif du jour : ${String(g).replace('.', ',')} kg</b>Tu as fait ${ex[1]} × ${ex[2]} à ${String(q.kg).replace('.', ',')} kg deux fois de suite : monte de ${String(step).replace('.', ',')} kg.</div>`; }
+  return `<div class="goal"><b>💪 Objectif du jour : ${String(g).replace('.', ',')} kg</b>${trp !== undefined ? '<span style="font-weight:700">' + esc(name) + '</span> : t' : 'T'}u as fait ${ex[1]} × ${ex[2]} à ${String(q.kg).replace('.', ',')} kg deux fois de suite : monte de ${String(step).replace('.', ',')} kg.</div>`; }
 const fd = d => { const p = d.split('-'); return new Date(+p[0], p[1]-1, +p[2]).toLocaleDateString('fr-FR', {day:'numeric', month:'short'}); };
 const fk = v => String(v).replace('.', ',');
 function openProg(name) { const h = hist(name), pts = h.filter(x => x.kg != null);
@@ -564,17 +636,36 @@ function openProg(name) { const h = hist(name), pts = h.filter(x => x.kg != null
   $('exHist').innerHTML = h.slice().reverse().slice(0, 12).map(x => `<div class="hist"><span>${fd(x.d)}</span><b>${esc(x.detail)}</b></div>`).join('') || '<div class="mut">Rien encore.</div>';
   $('exSheet').classList.add('on'); }
 $('exClose').onclick = () => $('exSheet').classList.remove('on');
-function renderRecords() { const names = new Set(); Object.values(D.wo).forEach(w => { if (!w || !S[w.s]) return; S[w.s].ex.forEach((ex, j) => { if (w.kg && num(w.kg[j]) != null) names.add(exName(ex, +(w.alt && w.alt[j]) || 0)); }); });
-  const rows = [...names].map(n => { const p = hist(n).filter(x => x.kg != null), r = Math.max(...p.map(x => x.kg)); return {n, r, g: +(r - p[0].kg).toFixed(1)}; }).sort((a, b) => b.g - a.g || b.r - a.r);
+function renderSessions() {
+  const hm = m => Math.floor(m / 60) + 'h' + String(Math.round(m % 60)).padStart(2, '0');
+  const list = Object.keys(D.wo).sort().filter(d => D.wo[d] && D.wo[d].t0 && S[D.wo[d].s]).map(d => { const w = D.wo[d], t0 = new Date(w.t0), end = w.done || w.t1 || w.t0;
+    return {d, s: w.s, start: t0.getHours() * 60 + t0.getMinutes(), dur: Math.round((end - w.t0) / 60000), sk: w.skip ? Object.keys(w.skip).length : 0, end: new Date(end)}; });
+  $('sesWrap').hidden = !list.length; if (!list.length) return;
+  const real = list.filter(x => x.dur >= 5), avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const last30 = real.filter(x => x.d >= keyOf(addD(logical(), -30)));
+  $('sesStats').innerHTML = `<div class="stat"><b>${list.length}</b><small>séance${list.length > 1 ? 's' : ''}</small></div>`
+    + `<div class="stat"><b>${real.length ? Math.round(avg(real.map(x => x.dur))) + '<span style="font-size:14px"> min</span>' : '–'}</b><small>durée moyenne</small></div>`
+    + `<div class="stat"><b>${list.length ? hm(avg(list.map(x => x.start))) : '–'}</b><small>début moyen</small></div>`;
+  const tf = t => t.toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
+  $('sesList').innerHTML = `<div class="mut">Dernières séances${last30.length ? ` · 30 derniers jours : ${Math.round(avg(last30.map(x => x.dur)))} min en moyenne` : ''}</div>`
+    + list.slice().reverse().slice(0, 8).map(x => `<div class="hist"><span>${fd(x.d)} · ${x.s}</span><b>${hm(x.start)} → ${hm(x.end.getHours() * 60 + x.end.getMinutes())} · ${x.dur >= 5 ? x.dur + ' min' : 'durée non mesurée'}${x.sk ? ' · ' + x.sk + ' passé' + (x.sk > 1 ? 's' : '') : ''}</b></div>`).join('')
+    + `<div class="mut" style="margin-top:8px">L'heure de début, c'est ta première série validée ; la fin, ta dernière série ou « Terminer la séance ». Valide tes séries au fur et à mesure pour des durées justes.</div>`;
+}
+function renderRecords() { const names = new Set(); Object.values(D.wo).forEach(w => { if (!w || !S[w.s]) return; S[w.s].ex.forEach((ex, j) => { if (ex[1] < 2) return; const a = altOf(w, w.s, j), ps = ssParts(ex, a);
+    if (ps) ps.forEach(p => names.add(p.name)); else names.add(exName(ex, a)); }); });
+  const rows = [...names].map(n => { const p = hist(n).filter(x => x.kg != null); if (!p.length) return null; const r = Math.max(...p.map(x => x.kg)); return {n, r, g: +(r - p[0].kg).toFixed(1)}; }).filter(Boolean).sort((a, b) => b.g - a.g || b.r - a.r);
   $('recWrap').hidden = !rows.length;
   $('recs').innerHTML = rows.map(x => `<button class="rec" data-prog="${esc(x.n)}"><span><b>${esc(x.n)}</b><div class="mut">record ${fk(x.r)} kg</div></span><span class="g">${x.g > 0 ? '+' + fk(x.g) + ' kg' : '—'}</span></button>`).join(''); }
 $('recs').onclick = e => { const b = e.target.closest('[data-prog]'); if (b) openProg(b.dataset.prog); };
-['input','change'].forEach(ev => $('exList').addEventListener(ev, e => { const si = e.target.closest('.ik, .ir');
+['input','change'].forEach(ev => $('exList').addEventListener(ev, e => { const ni = e.target.closest('.noteIn');
+  if (ni) { D.notes = D.notes || {}; const v = ni.value.trim(); if (v) D.notes[ni.dataset.nm] = v; else delete D.notes[ni.dataset.nm]; save(); return; }
+  const si = e.target.closest('.ik, .ir');
   if (si) { const k = keyOf(sel); if (k > keyOf(logical())) return; const w = woFor(k), j = si.dataset.j, n = +si.dataset.n;
-    if (si.classList.contains('ik')) { if (!w.sk) w.sk = {}; (w.sk[j] || (w.sk[j] = []))[n] = si.value.replace(',', '.').trim(); }
-    else { if (!w.reps) w.reps = {}; const v = parseInt(si.value, 10); (w.reps[j] || (w.reps[j] = []))[n] = isNaN(v) ? null : v; }
+    const p2 = si.dataset.p === '1', KS = p2 ? 'sk2' : 'sk', RS = p2 ? 'reps2' : 'reps';
+    if (si.classList.contains('ik')) { if (!w[KS]) w[KS] = {}; (w[KS][j] || (w[KS][j] = []))[n] = si.value.replace(',', '.').trim(); }
+    else { if (!w[RS]) w[RS] = {}; const v = parseInt(si.value, 10); (w[RS][j] || (w[RS][j] = []))[n] = isNaN(v) ? null : v; }
     save();
-    if (si.classList.contains('ik')) { const nx = document.querySelector(`.ik[data-j="${j}"][data-n="${n + 1}"]`); if (nx && !nx.value && si.value) nx.placeholder = si.value.replace('.', ','); }
+    if (si.classList.contains('ik')) { const nx = document.querySelector(`.ik[data-j="${j}"][data-n="${n + 1}"]${si.dataset.p ? `[data-p="${si.dataset.p}"]` : ''}`); if (nx && !nx.value && si.value) nx.placeholder = si.value.replace('.', ','); }
     return; }
   const inp = e.target.closest('.kg'); if (!inp) return; const k = keyOf(sel), sid = sessionFor(k), w = woFor(k), j = inp.dataset.j;
   const v = inp.value.replace(',', '.').trim(); w.kg[j] = v; if (v) D.last[lastKey(sid, j, +w.alt[j] || 0)] = v; save(); }));
@@ -605,7 +696,7 @@ function renderProg() {
   for (let n = 0; n < 42; n++) { const dd = addD(g0, n), kk = keyOf(dd), s = score(kk), fut = kk > keyOf(t), pre = idxOf(dd) < 0;
     let c = s === 5 ? 'l3' : s >= VALID ? 'l2' : isMin(kk) ? 'min' : s > 0 ? 'l1' : ''; if (!fut && !pre && kk !== keyOf(t) && !ok(kk)) c += ' miss'; if (fut || pre) c += ' off'; if (kk === keyOf(t)) c += ' today';
     h += `<div class="d ${c}">${dd.getDate()}</div>`; }
-  $('grid').innerHTML = h; renderRecords();
+  $('grid').innerHTML = h; renderSessions(); renderRecords();
   const bd = D.lastBackup ? Math.floor((Date.now() - D.lastBackup) / 864e5) : 99; $('bkNudge').textContent = bd >= 7 ? 'Pense aussi à ta sauvegarde : ⚙︎ en haut de l\'écran Aujourd\'hui.' : '';
   const ks = D.kg.slice().sort((a, b) => a.d < b.d ? -1 : 1), pts = [{d:'2026-12-12', kg:99.9}, ...ks];
   const last = pts[pts.length-1], diff = last.kg - 99.9;
@@ -619,8 +710,8 @@ $('kgBtn').onclick = () => { const v = parseFloat($('kgIn').value.replace(',', '
   const k = keyOf(logical()); D.kg = D.kg.filter(x => x.d !== k); D.kg.push({d: k, kg: v}); save(); $('kgIn').value = ''; renderProg(); flash('Pesée notée.'); };
 
 function weekText() { const t = logical(), m = mondayOf(t); let out = `Bilan CH 2.0, semaine du ${fmtS.format(m)}\n`;
-  for (let n = 0; n < 7; n++) { const d = addD(m, n), k = keyOf(d); if (k > keyOf(t)) break; const r = D.days[k] || {}, miss = ACTS.filter(a => !r[a.k]);
-    out += `${fmtS.format(d)} : ${score(k)}/5${r.min ? ' (jour minimum)' : ''}${miss.length ? ' · manqué : ' + miss.map(a => a.t).join(', ') : ''}${D.wo[k] ? ' · séance ' + D.wo[k].s : ''}${D.en.days[k] ? ' · anglais ' + D.en.days[k].ok + '/' + D.en.days[k].n : ''}\n`; }
+  for (let n = 0; n < 7; n++) { const d = addD(m, n), k = keyOf(d); if (k > keyOf(t)) break; if (idxOf(d) < 0) continue; const r = D.days[k] || {}, miss = ACTS.filter(a => !r[a.k]);
+    out += `${fmtS.format(d)} : ${score(k)}/5${r.min ? ' (jour minimum)' : ''}${miss.length ? ' · manqué : ' + miss.map(a => a.t).join(', ') : ''}${D.wo[k] ? ' · séance ' + D.wo[k].s + (D.wo[k].t0 ? ' (' + Math.max(1, Math.round(((D.wo[k].done || D.wo[k].t1) - D.wo[k].t0) / 60000)) + ' min)' : '') + (D.wo[k].skip && Object.keys(D.wo[k].skip).length ? ', ' + Object.keys(D.wo[k].skip).length + ' exo(s) passé(s)' : '') : ''}${D.en.days[k] ? ' · anglais ' + D.en.days[k].ok + '/' + D.en.days[k].n : ''}\n`; }
   const ks = D.kg.slice().sort((a, b) => a.d < b.d ? -1 : 1); if (ks.length) out += `Dernière pesée : ${ks[ks.length-1].kg} kg (${ks[ks.length-1].d})\n`;
   return out; }
 async function copy(txt, okMsg, fallbackEl) { try { await navigator.clipboard.writeText(txt); flash(okMsg); } catch(e) { if (fallbackEl) { fallbackEl.value = txt; fallbackEl.select(); } flash('Copie impossible : sélectionne le texte à la main.'); } }
